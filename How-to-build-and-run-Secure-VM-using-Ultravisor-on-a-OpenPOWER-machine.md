@@ -14,7 +14,7 @@ At a high level, the following steps need to be performed in order to run Ultrav
 Pre-requisites: PEF capabale Open-power platform, with a Nuvuton TPM.  
 Witherspoon and Mihawk platforms from IBM, have this capability.
 
-We expect the list to grow as more open-power vendors enable this technology on their platforms.
+We expect the list to grow as more OpenPower vendors enable this technology on their platforms.
 
 What follows is a step-by-step description of each of the tasks above.
 
