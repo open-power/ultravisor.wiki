@@ -1,0 +1,458 @@
+# Overview
+
+At a high level, these are the tasks that need to be performed in order to run Ultravisor-secured guests on an OpenPOWER machine:
+
+1. Build a PNOR image with Ultravisor enabled Firmware.
+2. Install the PNOR image.
+3. Build and install QEMU with support for Secure VM.
+4. Install a libvirt version with SecureVM support.
+5. Install and configure a VM.
+6. Configure Secure Memory to enable PEF/Ultravisor.
+7. Build svm-tools and svm-password-agent rpm.
+8. Convert the VM to a secure VM.
+
+
+What follows is a step-by-step description of each of the tasks above.
+
+# Build the PNOR
+
+ ```
+ 1. git clone https://github.com/open-power/op-build.git
+ 
+ 2. cd op-build 
+
+# checkout the ultravisor branch
+ 3. git checkout origin/ultravisor -t -b ultravisor 
+
+ 4. git submodule init && git submodule update 
+
+#install all the dependencies to build the pnor.
+ 5. bash dependency_install.sh 
+
+#build the pnor for mihawk or witherspoon.
+ 6. bash pnor_build.sh
+
+```
+
+
+# Install the PNOR image
+
+NOTE: step (1) and (2) must be handled by an expert.
+These steps can be skipped, if the pnor image is signed by your platform vendor.
+
+Step 1) Shutdown the machine, change the secure-boot jumper setting:
+
+Step 2) Turn off the firmware's field mode:
+
+- ssh into the BMC and run the following commands:
+
+	```
+	$ ssh root@<BMC-address>
+	root@witherspoon:~# fw_printenv fieldmode 
+	fieldmode=true
+	root@witherspoon:~# fw_setenv fieldmode false
+	root@witherspoon:~# fw_printenv fieldmode 
+	fieldmode=false
+	root@witherspoon:~# systemctl unmask usr-local.mount  
+	Removed /etc/systemd/system/usr-local.mount.
+	root@witherspoon:~# reboot
+	root@witherspoon:~# Connection to <BMC-address> closed by remote host.
+	Connection to <BMC-address> closed.
+	```
+
+- Wait for the BMC to be back up.
+
+Step 3) Flash the new PNOR that contains the Ultravisor firmware:
+
+- Login into the BMC web interface
+- Click on _'Server Configuration'_
+- Click on _'Firmware'_
+- Scroll down to _'Server images'_
+- Under there, click on the button _'Choose file'_
+- Choose the firmware file on you local disk.  The one that was created using PNOR tools.
+
+	TODO: Add links to PNOR files for some machine models here?
+
+- Click _'Upload firmware'_
+- After about 2 min, the firmware files will be available as one of the firmware options under _'Server Image'_:
+
+	TODO: Add Screenshot from 2020-09-10 10-00-29.png and Screenshot from 2020-09-10 10-00-29.png
+
+- Click _'Activate'_
+- Click _'ACTIVATE FIRMWARE FILE WITHOUT REBOOTING SERVER'_
+- Click _'Continue'_
+- The image state will turn into _'Activating'_ first and after about 3-4 minutes, will turn into _'Active'_
+
+	TODO: Add Screenshot from 2020-09-10 10-04-51.png and Screenshot from 2020-09-10 10-04-51.png
+
+- Click on _'Server power'_ near  the top right corner.
+- Click on the _'Shutdown'_ button.
+- It will ask you to confirm.  Click on the _'Shutdown'_ button.
+
+Step 4) Boot up the server:
+
+- Connect to the console of the machine, to confirm that it boots up correctly:
+
+	```
+	$ ssh root@<BMC-address> -p 2200
+	```
+
+- And in another window ssh into the BMC and run the following command:
+
+	```
+	$ ssh root@<BMC-address>
+	root@witherspoon:~# obmcutil chassisoff && sleep 10 && \
+		systemctl restart mboxd.service && sleep 10 && \
+		obmcutil chassison && sleep 10 && \
+		obmcutil poweron
+	```
+
+Step 5) Make sure you are running a kernel equal to or newer than version 5.9 on the host. This is because that is the first version with support for "fast ESM boot" (a feature which improves start up times for secure VMs).
+Ensure that kernel config option `CONFIG_TCG_TIS_I2C_NUVOTON` is either enabled or built as a module.
+
+
+# Build QEMU
+
+Build a QEMU that has the PEF capability. This step will not be needed once upstream QEMU has this capability integrated.
+
+- Run the following commands on the host OS:
+
+	```
+	$ git clone https://git.qemu.org/git/qemu.git
+	$ git checkout v5.1.0 -b 5.1.0-pef
+	$ git am ~/0001-spapr-Add-capability-for-Secure-PEF-VMs.patch (TODO: add link to this patch)
+	$ sudo dnf builddep qemu
+	$ cd qemu
+	$ ./configure --target-list=ppc64-softmmu
+	$ make -j $(nproc)
+	$ sudo make install
+	```
+
+- All the QEMU binaries will be installed in `/usr/local/bin`
+
+# Install libvirt
+
+Step 1) Upgrade libvirt to a version which supports the TPM. This step will not be needed when upstream libvirt picks up the necessary changes to support the TPM.
+
+- Install the libvirt RPMs:
+
+	```
+	$ scp -r <SOME-SERVER>:/home/ram/ppc64le ~/libvirt
+	$ sudo dnf install libvirt/*.rpm
+	```
+
+- TODO: Put the libvirt RPMs somewhere public.
+
+Step 2) Do some preparation work to create virtual machines:
+
+- Install virt-install and start libvirtd:
+
+	```
+	$ sudo dnf install virt-install
+	$ systemctl start libvirtd
+	```
+
+- Disable SELinux: edit `/etc/selinux/config` and set it to disabled.
+  Without this change, the virtual default network fails to start.
+
+
+
+# Install and configure VM
+
+Step 1) Make a virtual machine and install Fedora in it:
+
+- Launch virt-install:
+
+	```
+	$ /usr/bin/virt-install --connect=qemu:///system \
+		--hvm --accelerate \
+		--name 'fedora32' \
+		--machine pseries \
+		--memory=8192 --vcpu=8,maxvcpus=8,sockets=1,cores=8,threads=1 \
+		--location https://dl.fedoraproject.org/pub/fedora-secondary/releases/32/Everything/ppc64le/os/ \
+		--nographics \
+		--serial pty \
+		--memballoon model=virtio \
+		--controller type=scsi,model=virtio-scsi \
+		--disk path=/var/lib/libvirt/images/fedora32-secure.qcow2,bus=scsi,size=30,format=qcow2 \
+		--network=bridge=virbr0,model=virtio,mac=52:54:00:0a:90:bc \
+		--mac=52:54:00:0a:90:bc \
+		--noautoconsole \
+		--boot emulator=/usr/local/bin/qemu-system-ppc64 \
+		--extra-args="console=tty0 inst.text console=hvc0" && \
+		virsh console fedora32
+	```
+
+- It will ask for a VNC password. Provide the VNC password of your choice and confirm it again. It will then provide you with an IP address and the VNC port to connect.
+- In my case I am given _'Please manually connect your vnc client to 192.168.122.133:1 to begin the install.'_
+- In a separate terminal, create an ssh tunnel to that port:
+
+	```
+	$ ssh <OPENPOWER-MACHINE> -L 2202:192.168.122.133:5901
+	```
+
+- Connect to the VNC port using `vncviewer localhost:2202`
+- Type in the VNC password that was created in earlier and start the installation of Fedora.
+- During installation select _'encrypt my data'_ to encrypt the root disk and use a suitable disk password.
+- Once installation is complete the VM is shut down. Restart it and make sure it is good and healthy:
+
+	```
+	$ virsh start fedora32 --console
+	```
+
+- It should ask for the root disk password, and then boot up and you should be able to login.
+- Now shutdown the VM:
+
+	```
+	$ virsh shutdown fedora32
+	```
+
+Step 2) Add the TPM device to the VM and enable secure mode:
+
+- Using `virsh edit fedora32`, Add the `qemu` namespace to the kvm domain node:
+
+	```
+	<domain type='kvm' xmlns:qemu='http://libvirt.org/schemas/domain/qemu/1.0'>
+	```
+
+- And add the following the XML excerpt in the devices section:
+
+	```
+	<tpm model='spapr-tpm-proxy'>
+		<backend type='passthrough'>
+			<device path='/dev/tpmrm0'/>
+		</backend>
+	</tpm>
+	```
+
+- And finally add the following in a separate section:
+
+	```
+	<qemu:commandline>
+		<qemu:arg value='-M'/>
+		<qemu:arg value='pseries,cap-allow-secure-guest=on'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-scsi-pci.disable-legacy=on'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-scsi-pci.disable-modern=off'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-scsi-pci.iommu_platform=on'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-blk-pci.disable-legacy=on'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-blk-pci.disable-modern=off'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-blk-pci.iommu_platform=on'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-net-pci.disable-legacy=on'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-net-pci.disable-modern=off'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-net-pci.iommu_platform=on'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-serial-pci.disable-legacy=on'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-serial-pci.disable-modern=off'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-serial-pci.iommu_platform=on'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-balloon-pci.disable-legacy=on'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-balloon-pci.disable-modern=off'/>
+		<qemu:arg value='-global'/>
+		<qemu:arg value='virtio-balloon-pci.iommu_platform=on'/>
+	</qemu:commandline>
+	```
+
+- Save the XML file and exit the editor.
+- Here is a sample XML file in full. (TODO: Add link to XML file)
+
+# Configure secure memory to enable the Ultravisor.
+
+- The following command run on the host OS, shows the amount secure memory configured:
+
+	```
+	$ sudo nvram -p ibm,skiboot  --print-config
+	"ibm,skiboot" Partition
+	--------------------------
+	smf_mem_amt=0x1000000000
+	```
+
+- To change the amount of secure memory configured to 64 GB do the following:
+
+	```
+	$ sudo nvram -p ibm,skiboot --update-config smf_mem_amt=0x1000000000
+	```
+        (Recommend to configure atleast about 16GB of secure memory)
+        
+- Shutdown the machine:
+
+	```
+	$ sudo shutdown now
+	```
+
+- ssh into the BMC and invoke the following command:
+
+	```
+	$ ssh root@<BMC-address>
+	root@witherspoon:~# obmcutil chassisoff && sleep 10 && \
+		systemctl restart mboxd.service && sleep 10 && \
+		obmcutil chassison && sleep 10 && \
+		obmcutil poweron
+	```
+
+- On reboot, if the file `/sys/firmware/ultravisor/msglog` exists, it means that the Ultravisor is enabled.
+
+
+
+# Build svm-tools and svm-password-agent rpm
+
+- This step can be skipped, if you have already installed the rpms.
+
+- clone the svm-tools repository
+     ```
+       git clone https://github.com/open-power/svm-tools.git
+     ```
+
+-  make the rpms
+      ```
+         cd svm-tools
+         make rpm
+      ```
+
+      The the svm-tools and svm-password agent rpm is now ready under RPMDIR directory.
+
+
+
+#  Convert the VM to a secure VM.
+
+- Boot up the VM
+
+- Install the svm-password-agent rpm. This agent enables VM to boot without user interaction
+
+      ```
+      $ sudo dnf install svm-password-agent-0.1.0-1.noarch.rpm
+      ```
+
+- Install the svm-tool RPM. The tools help create digital-data to secure boot the VM. The digital data is called Enter-Secure-Mode blob, also known as ESM-blob.
+        
+        ```
+	   $ sudo dnf install svm-tool-0.1.0-1.noarch.rpm
+	```
+
+- Generate the owner's public/private key. This is a one-time step taken by the owner of the VM. These keys can be used to generate ESM blobs for any other VMs owned by the same owner.  This generates two files `rsaprivkey` and `rsapubkey`:
+
+	```
+	$ mkdir esmb; cd esmb
+	$ svm-tool esm generate -p rsapubkey -s rsaprivkey
+	```
+
+- Now get the host TPM's public wrapping key by running the following command on the host:
+
+	```
+	$ sudo tssreadpublic -ho 81800001 -opem tpmrsapubkey.pem
+	```
+
+- Copy the file `tpmrsapubkey.pem` to the emsb directory on the guest.
+
+	```
+	scp tpmrsapubkey.pem 192.168.122.101:esmb
+
+	```
+
+- Optionally if your root disk has passphrase, create a file key_file.txt and capture the passphrase in that file.    We strongly recommend to have your root disk password protected.
+
+- Create an `svm_blob.yml` file and fill in the following contents:
+
+	```
+	- origin:
+		pubkey:         "rsapubkey"
+		seckey:         "rsaprivkey"
+	- recipient:
+		comment:        "danby TPM"
+		pubkey:         "tpmrsapubkey.pem"
+    - file:
+                name:           "rootd"
+                path:           "key-file.txt"
+	- digest:
+		args:           "BOOT_IMAGE=/vmlinuz-5.6.6-300.fc32.ppc64le root=/dev/mapper/fedora-root00 ro rd.lvm.lv=fedora/root00 rd.luks.uuid=luks-b7ceb5e3-3ca0-4769-a36e-36dc4fa0638f rd.lvm.lv=fedora/swap00 rhgb quiet svm=on xive=off"
+		initramfs:      "initramfs-5.6.6-300.fc32.ppc64le.img"
+                kernel:         "vmlinuz-5.6.6-300.fc32.ppc64le"
+	```
+
+- Here's what the fields in the file mean:
+  - _origin/pubkey_: is the file containing the owner's public key.
+  - _origin/seckey_: is the file containing the owners private key.
+  - _recipient/comment_: is a comment that can be anything.
+  - _recipient/pubkey_: is the file containing the public wrapping key of the host TPM.
+  - _digest/args_: is the kernel command line of the kernel running in the guest. It generally is the output of the command `cat /proc/cmdline`
+    - Of course you have to make sure that `svm=on xive=off` is added to the cmdline.
+  - _digest/initramfs_: is the file containing the initramfs of the kernel that you want to boot securely.
+  - _digest/kernel_: is the file containing the the kernel that you want to boot securely.
+  - _file_: this section is optional. This section captures any secrets to be made available to the SVM. 
+         There has to be one _file_ section per secret
+  - _file/name_ : the name of the secret. This name acts a handle for the SVM to procure the value of the secret
+                  for root disk passphrase, "rootd" is a reserved name. Use it to capture root disk passphrase.
+  - _file/path_ : the name of the file holding the secret. The secret cannot be larger than 64bytes.
+
+- Run the following command:
+
+	```
+	$ svm-tool esm make -b test_esmb.dtb -y svm_blob.yml
+	```
+
+- This will generate the ESM blob in the file `test_esmb.dtb`.
+- Add the ESM blob to the initramfs and generate a new initramfs:
+
+	```
+	$ svm-tool svm add -i initramfs-5.6.6-300.fc32.ppc64le.img -b test_esmb.dtb -f esmb-initrd.img
+	```
+
+- This will generate a new initramfs in the file `esmb-initrd.img`.
+- Now make a copy of the original initramfs, and replace it in the `/boot` directory with the newly generated initramfs:
+
+	```
+	$ sudo cp /boot/initramfs-5.6.6-300.fc32.ppc64le.img /boot/initramfs-5.6.6-300.fc32.ppc64le.img.orig
+	$ sudo cp esmb-initrd.img /boot/initramfs-5.6.6-300.fc32.ppc64le.img
+	```
+
+
+
+- Edit the file `/etc/default/grub` to add `svm=on xive=off` to the `GRUB_CMDLINE_LINUX` variable.
+
+- This is my grub file:
+
+	```
+	GRUB_TIMEOUT=5
+	GRUB_DISTRIBUTOR="$(sed 's, release .*$,,g' /etc/system-release)"
+	GRUB_DEFAULT=saved
+	GRUB_DISABLE_SUBMENU=true
+	GRUB_TERMINAL_OUTPUT="ofconsole"
+	GRUB_CMDLINE_LINUX="rd.lvm.lv=fedora/root00 rd.luks.uuid=luks-b7ceb5e3-3ca0-4769-a36e-36dc4fa0638f rd.lvm.lv=fedora/swap00 rhgb quiet svm=on xive=off"
+	GRUB_DISABLE_RECOVERY="true"
+	GRUB_ENABLE_BLSCFG=true
+	GRUB_TERMINFO="terminfo -g 80x24 console"
+	GRUB_DISABLE_OS_PROBER=true
+	```
+
+- Regenerate the GRUB config:
+
+	```
+	$ sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+	```
+
+
+- Reboot the VM.
+
+- On next reboot, the VM should boot in secure mode.
+
+- Note: There is a bug in the host kernel, where sometimes the VM will exit with error -4. Don't panic. 
+  Restart the VM with `virsh start fedora32 --console` and it should boot up.
+
+- Login and verify if it is a secure VM with:
+
+	```
+	[root@localhost ~]# cat /sys/devices/system/cpu/svm
+	1
+	```
+
