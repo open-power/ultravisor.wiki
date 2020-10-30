@@ -1,6 +1,6 @@
 # Overview
 
-At a high level, the following steps need to be performed in order to run Ultravisor-secured guests on an OpenPOWER machine:
+At a high level, the following steps must be performed in order to run Ultravisor-secured guests on an OpenPOWER machine:
 
 1. Build a PNOR image with Ultravisor enabled Firmware.
 2. Install the PNOR image.
