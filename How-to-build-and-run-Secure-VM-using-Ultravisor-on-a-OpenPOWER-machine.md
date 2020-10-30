@@ -133,12 +133,12 @@ Build a QEMU that has the PEF capability. This step will not be needed once upst
 
 # Install libvirt
 
-Step 1) Upgrade libvirt to a version which supports the TPM. This step will not be needed when upstream libvirt picks up the necessary changes to support the TPM.
+Step 1) Upgrade libvirt to a version which supports the TPM. This step will not be needed when upstream libvirt picks up the necessary changes to support the TPM. 
 
 - Install the libvirt RPMs:
 
 	```
-	$ scp -r <SOME-SERVER>:/home/ram/ppc64le ~/libvirt
+	$ scp -r <location-of-libvirt-rpm> ~/libvirt
 	$ sudo dnf install libvirt/*.rpm
 	```
 
