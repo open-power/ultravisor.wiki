@@ -270,7 +270,7 @@ Step 2) Add a TPM device to the VM and enable secure capability:
 
 # Configure secure memory to enable the Ultravisor.
 
-- The following command run on the host OS, shows the amount secure memory configured:
+- The following command on the host, displays the size of secure-memory configured:
 
 	```
 	$ sudo nvram -p ibm,skiboot  --print-config
