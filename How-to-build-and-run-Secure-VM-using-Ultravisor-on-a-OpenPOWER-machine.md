@@ -208,7 +208,7 @@ Step 1) Make a virtual machine and install Fedora in it:
 	$ virsh shutdown fedora32
 	```
 
-Step 2) Add the TPM device to the VM and enable secure mode:
+Step 2) Add a TPM device to the VM and enable secure capability:
 
 - Using `virsh edit fedora32`, Add the `qemu` namespace to the kvm domain node:
 
