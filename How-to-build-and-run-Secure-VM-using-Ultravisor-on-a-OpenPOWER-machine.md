@@ -17,7 +17,8 @@ Witherspoon and Mihawk platforms from IBM, have this capability.
 We expect the list to grow as more OpenPower vendors enable this technology on their platforms.
 
 What follows is a step-by-step description of each of the tasks above.
-[TODO provide links to videos demonstrating the steps in action. Will be available by Nov 30th 2020]
+
+[TODO: links to videos demonstrating the steps in action. Will be available by Nov 30th 2020]
 
 # Build the PNOR
 
