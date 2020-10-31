@@ -451,7 +451,9 @@ Step 2) Add a TPM device to the VM and enable secure capability:
 
 - On next reboot, the VM should boot in secure mode.
 
-- Note: There is a bug in the host kernel, where sometimes the VM will exit with error -4. Don't panic. 
+- Note: There is a bug in the host kernel, where sometimes the VM will exit with error -4. 
+  This happens when the VM is in the process of switching from normal-mode to secure-mode.  
+  Don't panic. 
   Restart the VM with `virsh start fedora32 --console` and it should boot up.
 
 - Login and verify if it is a secure VM with:
