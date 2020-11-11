@@ -5,7 +5,7 @@ Welcome to the ultravisor wiki!
 
 Ultravisor and SVM-tools project is now populated. [Populated on Oct 30th 2020].
 The ultravisor repository is at https://github.com/open-power/ultravisor .
-the SVM-tools repository is at https://github.com/open-power/svm-tools .
+The SVM-tools repository is at https://github.com/open-power/svm-tools .
 
 Ultravisor-enablement patches to skiboot project are available at https://github.com/rampai/skiboot .
 
