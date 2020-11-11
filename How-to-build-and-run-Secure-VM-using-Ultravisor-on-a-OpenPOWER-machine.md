@@ -23,14 +23,12 @@ What follows is a step-by-step description of each of the tasks above.
 # Build the PNOR
 
  ```
- 1. git clone https://github.com/open-power/op-build.git
+ 1. git clone https://github.com/rampai/op-build.git
  
  2. cd op-build 
 
 # checkout the ultravisor branch
  3. git checkout origin/ultravisor -t -b ultravisor 
-[NOTE: the ultravisor branch will be available on op-build project on or before Nov 7th 2020]
-[NOTE:update: delayed by a week. Will be available on or before Nov 14th 2020]
 
  4. git submodule init && git submodule update 
 
