@@ -18,7 +18,7 @@ We expect the list to grow as more OpenPower vendors enable this technology on t
 
 What follows is a step-by-step description of each of the tasks above.
 
-[TODO: links to videos demonstrating the steps in action. Will be available by Nov 30th 2020]
+[TODO: links to videos demonstrating the steps in action. Will be available between Nov 30th - Dec 15th 2020]
 
 # Build the PNOR
 
