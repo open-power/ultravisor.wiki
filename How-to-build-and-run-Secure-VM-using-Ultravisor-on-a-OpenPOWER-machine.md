@@ -115,6 +115,10 @@ Step 4) Boot up the server:
 		obmcutil poweron
 	```
 
+       [ NOTE: the following command may also work  
+         root@witherspoon:~# obmcutil --wait poweroff && obmcutil --wait poweron  ]
+
+
 Step 5) Make sure you are running a kernel equal to or newer than version 5.9 on the host. This is because that is the first version with support for "fast ESM boot" (a feature which improves start up times for secure VMs).
 Ensure that kernel config option `CONFIG_TCG_TIS_I2C_NUVOTON` is either enabled or built as a module.
 
@@ -307,7 +311,12 @@ Step 2) Add a TPM device to the VM and enable secure capability:
 		systemctl restart mboxd.service && sleep 10 && \
 		obmcutil chassison && sleep 10 && \
 		obmcutil poweron
-	```
+	``` 
+        
+         [ NOTE: the following command may also work  
+         root@witherspoon:~# obmcutil --wait poweroff && obmcutil --wait poweron  ]
+
+        
 
 - On reboot, if the file `/sys/firmware/ultravisor/msglog` exists, it means that the Ultravisor is enabled.
 
