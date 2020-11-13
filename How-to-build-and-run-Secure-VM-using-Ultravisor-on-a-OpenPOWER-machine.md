@@ -130,14 +130,20 @@ Build a QEMU that has the PEF capability. This step will not be needed once upst
 - Run the following commands on the host OS:
 
 	```
-	$ git clone https://git.qemu.org/git/qemu.git
-	$ git checkout v5.1.0 -b 5.1.0-pef
-	$ git am ~/0001-spapr-Add-capability-for-Secure-PEF-VMs.patch (TODO: add link to this patch)
-	$ sudo dnf builddep qemu
-	$ cd qemu
-	$ ./configure --target-list=ppc64-softmmu
-	$ make -j $(nproc)
-	$ sudo make install
+        $ git clone https://git.qemu.org/git/qemu.git
+
+        $ git checkout v5.1.0 -b 5.1.0-pef
+
+        $ wget https://lore.kernel.org/qemu-devel/20200320232353.1022066-1-farosas@linux.ibm.com/raw \
+                       -O 0001-spapr-Add-capability-for-Secure-PEF-VMs.patch
+
+        $ git am 0001-spapr-Add-capability-for-Secure-PEF-VMs.patch
+
+        $ ./configure --target-list=ppc64-softmmu
+
+        $ make -j $(nproc)
+
+        $ sudo make install
 	```
 
 - All the QEMU binaries will be installed in `/usr/local/bin`
