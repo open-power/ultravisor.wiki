@@ -47,7 +47,7 @@ What follows is a step-by-step description of each of the tasks above.
 
 
 # Install the PNOR image
-[Video showing steps to Flash Ultravisor Enabled PNOR on POWER9 Mihawk ](https://www.youtube.com/watch?v=k_Ylq1raTdk)
+[Video showing steps to Flash Ultravisor enabled PNOR on POWER9 Mihawk ](https://www.youtube.com/watch?v=k_Ylq1raTdk)
 
 
 NOTE: step (1) and (2) must be handled by an expert.
