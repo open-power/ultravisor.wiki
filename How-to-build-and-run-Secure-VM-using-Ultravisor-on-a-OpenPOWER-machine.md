@@ -84,23 +84,21 @@ Step 3) Flash the new PNOR that contains the Ultravisor firmware:
 - Under there, click on the button _'Choose file'_
 - Choose the firmware file on you local disk.  The one that was created using PNOR tools.
 
-	TODO: Add links to PNOR files for some machine models here?
 
 - Click _'Upload firmware'_
 - After about 2 min, the firmware files will be available as one of the firmware options under _'Server Image'_:
 
-	TODO: Add Screenshot from 2020-09-10 10-00-29.png and Screenshot from 2020-09-10 10-00-29.png
 
 - Click _'Activate'_
 - Click _'ACTIVATE FIRMWARE FILE WITHOUT REBOOTING SERVER'_
 - Click _'Continue'_
 - The image state will turn into _'Activating'_ first and after about 3-4 minutes, will turn into _'Active'_
 
-	TODO: Add Screenshot from 2020-09-10 10-04-51.png and Screenshot from 2020-09-10 10-04-51.png
 
 - Click on _'Server power'_ near  the top right corner.
-- Click on the _'Shutdown'_ button.
-- It will ask you to confirm.  Click on the _'Shutdown'_ button.
+- Click on 'Orderly - OS shuts down - then server reboots'
+- Click on the _'Reboot'_ button.
+- It will ask you to confirm.  Click on the _'Reboot'_ button.
 
 Step 4) Boot up the server:
 
@@ -110,18 +108,6 @@ Step 4) Boot up the server:
 	$ ssh root@<BMC-address> -p 2200
 	```
 
-- And in another window ssh into the BMC and run the following command:
-
-	```
-	$ ssh root@<BMC-address>
-	root@witherspoon:~# obmcutil chassisoff && sleep 10 && \
-		systemctl restart mboxd.service && sleep 10 && \
-		obmcutil chassison && sleep 10 && \
-		obmcutil poweron
-	```
-
-       [ NOTE: the following command may also work  
-         root@witherspoon:~# obmcutil --wait poweroff && obmcutil --wait poweron  ]
 
 
 Step 5) Make sure you are running a kernel equal to or newer than version 5.9 on the host. This is because that is the first version with support for "fast ESM boot" (a feature which improves start up times for secure VMs).
