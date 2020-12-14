@@ -23,6 +23,8 @@ What follows is a step-by-step description of each of the tasks above.
 
 # Build the PNOR
 
+[Video showing the steps to build the Ultravisor enabled PNOR.](https://www.youtube.com/watch?v=jJu76-7oN2c)
+
  ```
  1. git clone https://github.com/rampai/op-build.git
  
@@ -42,9 +44,11 @@ What follows is a step-by-step description of each of the tasks above.
     ./op-build witherspoon_ultravisor_defconfig && ./op-build
 
 ```
-[Video showing the steps in action.](https://www.youtube.com/watch?v=jJu76-7oN2c)
+
 
 # Install the PNOR image
+[Video showing steps to Flash Ultravisor Enabled PNOR on POWER9 Mihawk ](https://www.youtube.com/watch?v=k_Ylq1raTdk)
+
 
 NOTE: step (1) and (2) must be handled by an expert.
 These steps can be skipped, if the pnor image is signed by your platform vendor.
