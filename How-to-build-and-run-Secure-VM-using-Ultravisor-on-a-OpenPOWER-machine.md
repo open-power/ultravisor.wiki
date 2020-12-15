@@ -4,12 +4,14 @@ At a high level, the following steps must be performed in order to run Ultraviso
 
 1. Build a PNOR image with Ultravisor enabled Firmware.
 2. Install the PNOR image.
-3. Build and install QEMU with support for Secure VM.
-4. Install a libvirt version with SecureVM support.
-5. Install and configure a VM.
-6. Configure Secure Memory to enable PEF/Ultravisor.
-7. Build svm-tools and svm-password-agent rpm.
-8. Convert the VM to a secure VM.
+3. Install OS on the Host.
+4. Build and Install NUVOTON TPM enabled Kernel.
+5. Build and install QEMU with support for Secure VM.
+6. Install a libvirt version with SecureVM support.
+7. Install and configure a VM.
+8. Configure Secure Memory to enable PEF/Ultravisor.
+9. Build svm-tools and svm-password-agent rpm.
+10. Convert the VM to a secure VM.
 
 Prerequisites: Protected Execution Framework(PEF) capable Open-power platform, with a Nuvuton TPM.  
 Witherspoon and Mihawk platforms from IBM, have this capability.
@@ -108,9 +110,32 @@ Step 4) Boot up the server:
 	$ ssh root@<BMC-address> -p 2200
 	```
 
+# Install OS on the Host
+
+[Video showing Fedora33 Install  on the POWER9 Mihawk](https://www.youtube.com/watch?v=44WI1JPa4MI)
+
+The steps below help install Fedora33.
+
+- On the petiboot menu, type 'n' for a new menu entry.  A new dialog screen called 'Petiboot Option Editor' pops up.
+
+- Select 'Specify paths/URLs manually'
+
+- in the Kernel field, fill in http://download.fedoraproject.org/pub/fedora-secondary/releases/33/Server/ppc64le/os/ppc/ppc64/vmlinuz
+
+-  in the Initrd field, fill in  http://download.fedoraproject.org/pub/fedora-secondary/releases/33/Server/ppc64le/os/ppc/ppc64/initrd.img
+
+- in the Boot arguments field, fill in ip=\<host ip address\>::\<gateway ip address\>:\<netmask\>:\<hostname\>:\<ethernet interface name\>:none nameserver=\<nameserver ip\> nameserver=\<second name server ip\> inst.vnc inst.stage2=http://mirrors.rit.edu/fedora/fedora-secondary/releases/33/Server/ppc64le/os/
+   
+(replace the values appropriately for your ennvironment)
+
+- Select OK.
+
+-  Follow the on screen instructions to install the OS.
 
 
-Step 5) Make sure you are running a kernel equal to or newer than version 5.9 on the host. This is because that is the first version with support for "fast ESM boot" (a feature which improves start up times for secure VMs).
+# Build and Install a NUVOTON TPM enable kernel.
+
+Step 1) Make sure you are running a kernel equal to or newer than version 5.9 on the host. This is because that is the first version with support for "fast ESM boot" (a feature which improves start up times for secure VMs).
 Ensure that kernel config option `CONFIG_TCG_TIS_I2C_NUVOTON` is either enabled or built as a module.
 
 
