@@ -188,7 +188,7 @@ Build a QEMU that has the PEF capability. This step will not be needed once upst
 
 # Install and configure VM
 
-[Video showing steps to build and configure a normal VM, with the ability to convert it to secure VM later.](https://www.youtube.com/watch?v=YYUCbD_pDR8)
+[Video showing steps to build and configure a normal VM, with the ability to convert to secure VM later.](https://www.youtube.com/watch?v=YYUCbD_pDR8)
 
 Step 1) Make a virtual machine and install Fedora in it:
 
