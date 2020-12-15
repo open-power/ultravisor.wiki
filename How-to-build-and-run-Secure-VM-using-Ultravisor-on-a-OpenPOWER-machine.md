@@ -424,13 +424,13 @@ Step 2) Add a TPM device to the VM and add secure capability:
 
 # Configure secure memory to enable the Ultravisor.
 
+[Video showing steps to Enable Ultravisor and enable Secure capability in the VM](https://www.youtube.com/watch?v=XkH8-vBobrY)
+
 - The following command on the host, displays the size of secure-memory configured:
 
 	```
 	$ sudo nvram -p ibm,skiboot  --print-config
-	"ibm,skiboot" Partition
-	--------------------------
-	smf_mem_amt=0x1000000000
+	
 	```
 
 - To change the amount of secure memory configured to 64 GB do the following:
@@ -440,30 +440,40 @@ Step 2) Add a TPM device to the VM and add secure capability:
 	```
         (Recommend to configure atleast about 16GB of secure memory)
         
+- To verify the change
+
+    ``` 
+    $ sudo nvram -p ibm,skiboot  --print-config
+	"ibm,skiboot" Partition
+	--------------------------
+	smf_mem_amt=0x1000000000
+    ```
+
 - Shutdown the machine:
 
 	```
 	$ sudo shutdown now
 	```
 
-- ssh into the BMC and invoke the following command:
+-  Powercycle the machine
+
+        ssh into the BMC and invoke the following command:
 
 	```
-	$ ssh root@<BMC-address>
-	root@witherspoon:~# obmcutil chassisoff && sleep 10 && \
-		systemctl restart mboxd.service && sleep 10 && \
-		obmcutil chassison && sleep 10 && \
-		obmcutil poweron
-	``` 
+	$ ssh root@<BMC-address>   
+        $ root@witherspoon:~# obmcutil --wait poweroff && obmcutil --wait poweron
         
-         [ NOTE: the following command may also work  
-         root@witherspoon:~# obmcutil --wait poweroff && obmcutil --wait poweron  ]
 
-        
+    This can be done through the web console too.
+     
 
 - On reboot, if the file `/sys/firmware/ultravisor/msglog` exists, it means that the Ultravisor is enabled.
 
-
+- Enable the cap-svm capability of the fedora33 VM.
+     
+     ```
+     <qemu:arg value='pseries,cap-svm=on'/>
+     ```
 
 # Build svm-tools and svm-password-agent rpm
 
