@@ -424,7 +424,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
 
 # Configure secure memory to enable the Ultravisor.
 
-[Video showing steps to Enable Ultravisor and enable Secure capability in the VM](https://www.youtube.com/watch?v=XkH8-vBobrY)
+[Video showing steps to enable Ultravisor and enable secure-capability in the VM](https://www.youtube.com/watch?v=XkH8-vBobrY)
 
 - The following command on the host, displays the size of secure-memory configured:
 
@@ -477,6 +477,8 @@ Step 2) Add a TPM device to the VM and add secure capability:
 
 # Build svm-tools and svm-password-agent rpm
 
+[Video showing the steps to create the svm-tools and svm-password-agent rpm](https://www.youtube.com/watch?v=MWDI0Z4Agfo)
+
 - This step can be skipped, if you have already installed the rpms.
 
 - clone the svm-tools repository
@@ -489,8 +491,8 @@ Step 2) Add a TPM device to the VM and add secure capability:
          cd svm-tools
          make rpm
       ```
-
-      The the svm-tools and svm-password agent rpm is now ready under RPMDIR directory.
+ 
+   The the svm-tools and svm-password agent rpm is now ready under RPMDIR directory.
 
 
 
