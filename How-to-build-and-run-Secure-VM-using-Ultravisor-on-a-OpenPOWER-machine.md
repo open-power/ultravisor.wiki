@@ -158,6 +158,8 @@ The steps below help install Fedora33.
 
 # Build QEMU
 
+[Video showing QEMU build with Secure VM capability](https://www.youtube.com/watch?v=OqcZPXs9jj4)
+
 Build a QEMU that has the PEF capability. This step will not be needed once upstream QEMU has this capability integrated.
 
 - Run the following commands on the host OS:
@@ -165,9 +167,9 @@ Build a QEMU that has the PEF capability. This step will not be needed once upst
 	```
         $ git clone https://git.qemu.org/git/qemu.git
 
-        $ git checkout v5.1.0 -b 5.1.0-pef
+        $ git checkout v5.2.0 -b 5.2.0-pef
 
-        $ wget https://lore.kernel.org/qemu-devel/20200320232353.1022066-1-farosas@linux.ibm.com/raw \
+        $ wget https://github.com/farosas/qemu/commit/e25370c503ecde1698bbfaff2f965c5b43e8bef6.patch \
                        -O 0001-spapr-Add-capability-for-Secure-PEF-VMs.patch
 
         $ git am 0001-spapr-Add-capability-for-Secure-PEF-VMs.patch
