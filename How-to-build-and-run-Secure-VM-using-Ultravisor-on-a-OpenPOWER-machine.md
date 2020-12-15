@@ -132,7 +132,7 @@ The steps below help install Fedora33.
 -  Follow the on screen instructions to install the OS.
 
 
-# Build and Install a NUVOTON TPM enable kernel.
+# Build and Install a NUVOTON TPM enabled kernel.
 
 [Video showing kernel build with enablement for Nuvoton TPM driver](https://www.youtube.com/watch?v=IuSQ0WruxXI)
 
@@ -189,28 +189,31 @@ Build a QEMU that has the PEF capability. This step will not be needed once upst
 
 # Install and configure VM
 
+[Video showing steps to build and configure a normal VM, with the ability to convert it to secure VM later.](https://www.youtube.com/watch?v=YYUCbD_pDR8)
+
 Step 1) Make a virtual machine and install Fedora in it:
 
 - Launch virt-install:
 
 	```
 	$ /usr/bin/virt-install --connect=qemu:///system \
-		--hvm --accelerate \
-		--name 'fedora32' \
-		--machine pseries \
-		--memory=8192 --vcpu=8,maxvcpus=8,sockets=1,cores=8,threads=1 \
-		--location https://dl.fedoraproject.org/pub/fedora-secondary/releases/32/Everything/ppc64le/os/ \
-		--nographics \
-		--serial pty \
-		--memballoon model=virtio \
-		--controller type=scsi,model=virtio-scsi \
-		--disk path=/var/lib/libvirt/images/fedora32-secure.qcow2,bus=scsi,size=30,format=qcow2 \
-		--network=bridge=virbr0,model=virtio,mac=52:54:00:0a:90:bc \
-		--mac=52:54:00:0a:90:bc \
-		--noautoconsole \
-		--boot emulator=/usr/local/bin/qemu-system-ppc64 \
-		--extra-args="console=tty0 inst.text console=hvc0" && \
-		virsh console fedora32
+                 --hvm --accelerate \
+                 --name 'fedora33' \
+                 --machine pseries \
+                 --memory=8192 \
+                 --vcpu=8,maxvcpus=8,sockets=1,cores=8,threads=1 \
+                 --location https://dl.fedoraproject.org/pub/fedora-secondary/releases/33/Everything/ppc64le/os/ \
+                 --nographics \
+                 --serial pty \
+                 --memballoon model=virtio \
+                 --controller type=scsi,model=virtio-scsi \
+                 --disk path=/var/lib/libvirt/images/fedora33-secure.qcow2,bus=scsi,size=30,format=qcow2 \
+                 --network=bridge=virbr0,model=virtio,mac=52:54:00:0a:90:bc \
+                 --mac=52:54:00:0a:90:bc \
+                 --noautoconsole \
+                 --boot emulator=/usr/local/bin/qemu-system-ppc64\
+                 --extra-args="console=tty0 inst.text console=hvc0" && \
+                 virsh console fedora33
 	```
 
 - It will ask for a VNC password. Provide the VNC password of your choice and confirm it again. It will then provide you with an IP address and the VNC port to connect.
@@ -218,7 +221,7 @@ Step 1) Make a virtual machine and install Fedora in it:
 - In a separate terminal, create an ssh tunnel to that port:
 
 	```
-	$ ssh <OPENPOWER-MACHINE> -L 2202:192.168.122.133:5901
+	$ ssh \<OPENPOWER-MACHINE\> -L 2202:192.168.122.133:5901
 	```
 
 - Connect to the VNC port using `vncviewer localhost:2202`
@@ -227,17 +230,17 @@ Step 1) Make a virtual machine and install Fedora in it:
 - Once installation is complete the VM is shut down. Restart it and make sure it is good and healthy:
 
 	```
-	$ virsh start fedora32 --console
+	$ virsh start fedora33 --console
 	```
 
 - It should ask for the root disk password, and then boot up and you should be able to login.
 - Now shutdown the VM:
 
 	```
-	$ virsh shutdown fedora32
+	$ virsh shutdown fedora33
 	```
 
-Step 2) Add a TPM device to the VM and enable secure capability:
+Step 2) Add a TPM device to the VM and add secure capability:
 
 - Using `virsh edit fedora32`, Add the `qemu` namespace to the kvm domain node:
 
@@ -260,7 +263,7 @@ Step 2) Add a TPM device to the VM and enable secure capability:
 	```
 	<qemu:commandline>
 		<qemu:arg value='-M'/>
-		<qemu:arg value='pseries,cap-allow-secure-guest=on'/>
+		<qemu:arg value='pseries,cap-svm=off'/>
 		<qemu:arg value='-global'/>
 		<qemu:arg value='virtio-scsi-pci.disable-legacy=on'/>
 		<qemu:arg value='-global'/>
@@ -294,8 +297,130 @@ Step 2) Add a TPM device to the VM and enable secure capability:
 	</qemu:commandline>
 	```
 
+       ' pseries,cap-svm=off '  option in the qemu commandline enables the SVM capability in the VM, 
+       but does not enable it. All the other virtio related args must be explicitly specified as above.
+       There are patches from David Gibson which will unneccessiate these options. Once the patches
+       are merged, the options can be deleted.
+ 
 - Save the XML file and exit the editor.
-- Here is a sample XML file in full. (TODO: Add link to XML file)
+- Here is a sample XML file in full. 
+        ```
+```
+  <domain type='kvm' xmlns:qemu='http://libvirt.org/schemas/domain/qemu/1.0'>
+  <name>fedora33</name>
+  <uuid>49c508c1-b664-4ea0-b260-a9e85dcfd694</uuid>
+  <metadata>
+    <libosinfo:libosinfo xmlns:libosinfo="http://libosinfo.org/xmlns/libvirt/domain/1.0">
+      <libosinfo:os id="http://fedoraproject.org/fedora/33"/>
+    </libosinfo:libosinfo>
+  </metadata>
+  <memory unit='KiB'>4194304</memory>
+  <currentMemory unit='KiB'>4194304</currentMemory>
+  <vcpu placement='static'>8</vcpu>
+  <os>
+    <type arch='ppc64le' machine='pseries-5.2'>hvm</type>
+    <boot dev='hd'/>
+  </os>
+  <cpu mode='custom' match='exact' check='none'>
+    <model fallback='forbid'>POWER9</model>
+    <topology sockets='1' dies='1' cores='8' threads='1'/>
+  </cpu>
+  <clock offset='utc'/>
+  <on_poweroff>destroy</on_poweroff>
+  <on_reboot>restart</on_reboot>
+  <on_crash>destroy</on_crash>
+  <devices>
+    <emulator>/usr/local/bin/qemu-system-ppc64</emulator>
+    <disk type='file' device='disk'>
+      <driver name='qemu' type='qcow2'/>
+      <source file='/var/lib/libvirt/images/fedora33-secure.qcow2'/>
+      <target dev='sda' bus='scsi'/>
+      <address type='drive' controller='0' bus='0' target='0' unit='0'/>
+    </disk>
+    <controller type='scsi' index='0' model='virtio-scsi'>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x02' function='0x0'/>
+    </controller>
+    <controller type='usb' index='0' model='qemu-xhci' ports='15'>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x03' function='0x0'/>
+    </controller>
+    <controller type='pci' index='0' model='pci-root'>
+      <model name='spapr-pci-host-bridge'/>
+      <target index='0'/>
+    </controller>
+    <controller type='virtio-serial' index='0'>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x04' function='0x0'/>
+    </controller>
+    <interface type='bridge'>
+      <mac address='52:54:00:0a:90:bc'/>
+      <source bridge='virbr0'/>
+      <model type='virtio'/>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x01' function='0x0'/>
+   </interface>
+    <serial type='pty'>
+      <target type='spapr-vio-serial' port='0'>
+        <model name='spapr-vty'/>
+      </target>
+      <address type='spapr-vio' reg='0x30000000'/>
+    </serial>
+    <console type='pty'>
+      <target type='serial' port='0'/>
+      <address type='spapr-vio' reg='0x30000000'/>
+    </console>
+    <channel type='unix'>
+      <target type='virtio' name='org.qemu.guest_agent.0'/>
+      <address type='virtio-serial' controller='0' bus='0' port='1'/>
+    </channel>
+    <tpm model='spapr-tpm-proxy'>
+      <backend type='passthrough'>
+        <device path='/dev/tpmrm0'/>
+      </backend>
+    </tpm>
+    <memballoon model='virtio'>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x05' function='0x0'/>
+    </memballoon>
+    <rng model='virtio'>
+      <backend model='random'>/dev/urandom</backend>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x06' function='0x0'/>
+    </rng>
+    <panic model='pseries'/>
+  </devices>
+ <qemu:commandline>
+    <qemu:arg value='-M'/>
+    <qemu:arg value='pseries,cap-svm=on'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-scsi-pci.disable-legacy=on'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-scsi-pci.disable-modern=off'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-scsi-pci.iommu_platform=on'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-blk-pci.disable-legacy=on'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-blk-pci.disable-modern=off'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-blk-pci.iommu_platform=on'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-net-pci.disable-legacy=on'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-net-pci.disable-modern=off'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-net-pci.iommu_platform=on'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-serial-pci.disable-legacy=on'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-serial-pci.disable-modern=off'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-serial-pci.iommu_platform=on'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-balloon-pci.disable-legacy=on'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-balloon-pci.disable-modern=off'/>
+    <qemu:arg value='-global'/>
+    <qemu:arg value='virtio-balloon-pci.iommu_platform=on'/>
+  </qemu:commandline>
+</domain>
+```
+
 
 # Configure secure memory to enable the Ultravisor.
 
