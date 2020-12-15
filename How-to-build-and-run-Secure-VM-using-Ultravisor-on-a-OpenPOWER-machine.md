@@ -7,11 +7,10 @@ At a high level, the following steps must be performed in order to run Ultraviso
 3. Install OS on the Host.
 4. Build and Install NUVOTON TPM enabled Kernel.
 5. Build and install QEMU with support for Secure VM.
-6. Install a libvirt version with SecureVM support.
-7. Install and configure a VM.
-8. Configure Secure Memory to enable PEF/Ultravisor.
-9. Build svm-tools and svm-password-agent rpm.
-10. Convert the VM to a secure VM.
+6. Install and configure a VM.
+7. Configure Secure Memory to enable PEF/Ultravisor.
+8. Build svm-tools and svm-password-agent rpm.
+9. Convert the VM to a secure VM.
 
 Prerequisites: Protected Execution Framework(PEF) capable Open-power platform, with a Nuvuton TPM.  
 Witherspoon and Mihawk platforms from IBM, have this capability.
@@ -183,30 +182,8 @@ Build a QEMU that has the PEF capability. This step will not be needed once upst
 
 - All the QEMU binaries will be installed in `/usr/local/bin`
 
-# Install libvirt
-
-Step 1) Upgrade libvirt to a version which supports the TPM. This step will not be needed when upstream libvirt picks up the necessary changes to support the TPM. 
-
-- Install the libvirt RPMs:
-
-	```
-	$ scp -r <location-of-libvirt-rpm> ~/libvirt
-	$ sudo dnf install libvirt/*.rpm
-	```
-
-- TODO: Put the libvirt RPMs somewhere public.
-
-Step 2) Do some preparation work to create virtual machines:
-
-- Install virt-install and start libvirtd:
-
-	```
-	$ sudo dnf install virt-install
-	$ systemctl start libvirtd
-	```
-
-- Disable SELinux: edit `/etc/selinux/config` and set it to disabled.
-  Without this change, the virtual default network fails to start.
+- Disable SELinux: edit `/etc/selinux/config` and set it to disabled.  Or configure it to allow access to files in /usr/local/bin.
+  Without this change, libvirt fails to launch QEMU from /usr/local/bin.
 
 
 
