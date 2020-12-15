@@ -135,8 +135,25 @@ The steps below help install Fedora33.
 
 # Build and Install a NUVOTON TPM enable kernel.
 
-Step 1) Make sure you are running a kernel equal to or newer than version 5.9 on the host. This is because that is the first version with support for "fast ESM boot" (a feature which improves start up times for secure VMs).
-Ensure that kernel config option `CONFIG_TCG_TIS_I2C_NUVOTON` is either enabled or built as a module.
+[Video showing kernel build with enablement for Nuvoton TPM driver](https://www.youtube.com/watch?v=IuSQ0WruxXI)
+
+- git clone git://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux-2.6.git
+
+- cd linux-2.6
+
+- git checkout v5.10-rc6 -b 5.10-rc6  
+    (any kernel version above 5.9 is fine).
+
+- get a good config file for your target machine.  Generally its found in /boot/config\* file on the target machine. Copy the content of that file to .config file in the local directory.
+    ``` cp /boot/config-5.9.12-200.fc33.ppc64le .config ```
+
+- enable NUVOTON TPM driver in the .config file, by setting  ```CONFIG_TCG_TIS_I2C_NUVOTON=m```
+
+- make oldconfig
+
+- make && make modules_install && make install
+
+- reboot the machine and boot up on the newly built kernel.
 
 
 # Build QEMU
