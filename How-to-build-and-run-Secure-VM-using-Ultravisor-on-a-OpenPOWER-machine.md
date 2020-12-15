@@ -498,59 +498,78 @@ Step 2) Add a TPM device to the VM and add secure capability:
 
 #  Convert the VM to a secure VM.
 
-- Boot up the VM
+[Video showing the steps to convert a VM to secure VM ](https://www.youtube.com/watch?v=bKwyb9IsvXo)
+
+- Boot up the VM and login into the VM.
 
 - Install the svm-password-agent rpm. This agent enables VM to boot without user interaction
 
-      ```
       $ sudo dnf install svm-password-agent-0.1.0-1.noarch.rpm
-      ```
+  
+
+- Regenerate the initramfs to contain the SVM password agent.
+
+   
+        mkinitrd /boot/initramfs-5.8.15-301.fc33.ppc64le.img 5.8.15-301.fc33.ppc64le    
 
 - Install the svm-tool RPM. The tools help create digital-data to secure boot the VM. The digital data is called Enter-Secure-Mode blob, also known as ESM-blob.
         
-        ```
+       
 	   $ sudo dnf install svm-tool-0.1.0-1.noarch.rpm
-	```
+	
+-  Create a directory called 'key'
+
+           $ mkdir key; cd key
+
+-  Copy the kernel image into the directory.
+       
+          $ cp /boot/vmlinuz-5.8.15-301.fc33.ppc64le .
+
+-  Copy the initramfs image into the directory.
+ 
+          $ cp /boot/initramfs-5.8.15-301.fc33.ppc64le.img .
+
+- Collect the kernel command line parameters in a file name 'cmd' and append svm related options.
+
+          $ cat /proc/cmdline > cmd
+          $ sed -ie 's/\$svm=on xive=off//g' cmd
+
+- Get the host TPM's public wrapping key
+
+        Run the following command on the host:
+	$ sudo tssreadpublic -ho 81800001 -opem tpmrsapubkey.pem
+
+        copy the file tpmrsapubkey.pem to the 'key' directory on the guest.
+
+- create a file key_file.txt and capture the root disk passphrase in that file.
+        
+        $ echo \<root disk passphrase\>  > key_file.txt
+
 
 - Generate the owner's public/private key. This is a one-time step taken by the owner of the VM. These keys can be used to generate ESM blobs for any other VMs owned by the same owner.  This generates two files `rsaprivkey` and `rsapubkey`:
-
-	```
+	
 	$ mkdir esmb; cd esmb
 	$ svm-tool esm generate -p rsapubkey -s rsaprivkey
-	```
-
-- Now get the host TPM's public wrapping key by running the following command on the host:
-
-	```
-	$ sudo tssreadpublic -ho 81800001 -opem tpmrsapubkey.pem
-	```
-
-- Copy the file `tpmrsapubkey.pem` to the emsb directory on the guest.
-
-	```
-	scp tpmrsapubkey.pem 192.168.122.101:esmb
-
-	```
-
-- Optionally if your root disk has passphrase, create a file key_file.txt and capture the passphrase in that file.    We strongly recommend to have your root disk password protected.
+	
 
 - Create an `svm_blob.yml` file and fill in the following contents:
 
-	```
-	- origin:
-		pubkey:         "rsapubkey"
-		seckey:         "rsaprivkey"
-	- recipient:
-		comment:        "danby TPM"
-		pubkey:         "tpmrsapubkey.pem"
-    - file:
-                name:           "rootd"
-                path:           "key-file.txt"
-	- digest:
-		args:           "BOOT_IMAGE=/vmlinuz-5.6.6-300.fc32.ppc64le root=/dev/mapper/fedora-root00 ro rd.lvm.lv=fedora/root00 rd.luks.uuid=luks-b7ceb5e3-3ca0-4769-a36e-36dc4fa0638f rd.lvm.lv=fedora/swap00 rhgb quiet svm=on xive=off"
-		initramfs:      "initramfs-5.6.6-300.fc32.ppc64le.img"
-                kernel:         "vmlinuz-5.6.6-300.fc32.ppc64le"
-	```
+  
+          - origin:
+               pubkey:        "rsapubkey"
+               seckey:              "rsaprivkey"
+          - recipient:
+               comment:       "mihawk70 TPM"
+               pubkey:              "tpmrsapubkey.pem"
+          - file:
+               name:              "rootd"
+               path:              "key-file.txt"
+          - digest:
+               args:              "BOOT_IMAGE=(ieee1275/disk,msdos2)/vmlinuz-5.8.15-301.fc33.ppc64le root=UUID=b3ed8c1f-2d8a-443f-993e-d708d7270674 ro rootflags=subvol=root rd.luks.uuid=luks-0219595c-4d6b-43e0-93b6-323be505d6c0 console=hvc0 svm=on xive=off"
+               initramfs:       "initramfs-5.8.15-301.fc33.ppc64le.img"
+               kernel:              "vmlinuz-5.8.15-301.fc33.ppc64le"
+    
+     
 
 - Here's what the fields in the file mean:
   - _origin/pubkey_: is the file containing the owner's public key.
@@ -567,66 +586,77 @@ Step 2) Add a TPM device to the VM and add secure capability:
                   for root disk passphrase, "rootd" is a reserved name. Use it to capture root disk passphrase.
   - _file/path_ : the name of the file holding the secret. The secret cannot be larger than 64bytes.
 
-- Run the following command:
 
-	```
-	$ svm-tool esm make -b test_esmb.dtb -y svm_blob.yml
-	```
 
-- This will generate the ESM blob in the file `test_esmb.dtb`.
+- Generate the ESM blob (ESM stands for Enter Secure Mode).  
+        
+	```$ svm-tool esm make -b test_esmb.dtb -y svm_blob.yml```
+        
+	        
+        - This will generate the ESM blob in the file `test_esmb.dtb`.
+
+        - NOTE: ESM blob is sometimes referred to as ESM-operand.
+
+
 - Add the ESM blob to the initramfs and generate a new initramfs:
 
-	```
-	$ svm-tool svm add -i initramfs-5.6.6-300.fc32.ppc64le.img -b test_esmb.dtb -f esmb-initrd.img
-	```
+        $ svm-tool svm add -i initramfs-5.8.15-301.fc33.ppc64le.img -b test_esmb.dtb -f esmb-initrd.img
+	
 
-- This will generate a new initramfs in the file `esmb-initrd.img`.
-- Now make a copy of the original initramfs, and replace it in the `/boot` directory with the newly generated initramfs:
-
-	```
-	$ sudo cp /boot/initramfs-5.6.6-300.fc32.ppc64le.img /boot/initramfs-5.6.6-300.fc32.ppc64le.img.orig
-	$ sudo cp esmb-initrd.img /boot/initramfs-5.6.6-300.fc32.ppc64le.img
-	```
+          This will generate a new initramfs in the file `esmb-initrd.img`.
 
 
+
+	
 
 - Edit the file `/etc/default/grub` to add `svm=on xive=off` to the `GRUB_CMDLINE_LINUX` variable.
 
-- This is my grub file:
+        This is my grub file:
+        ```
+        GRUB_TIMEOUT=5
+        GRUB_DISTRIBUTOR="$(sed 's, release .*$,,g' /etc/system-release)"
+        GRUB_DEFAULT=saved
+        GRUB_DISABLE_SUBMENU=true
+        GRUB_TERMINAL_OUTPUT="ofconsole"
+        GRUB_CMDLINE_LINUX="rd.luks.uuid=luks-0219595c-4d6b-43e0-93b6-323be505d6c0 console=hvc0 svm=on xive=off"
+        GRUB_DISABLE_RECOVERY="true"
+        GRUB_ENABLE_BLSCFG=true
+        GRUB_TERMINFO="terminfo -g 80x24 console"
+        GRUB_DISABLE_OS_PROBER=true
+        ```
 
+- Replace the initramfs in the /boot directory:
+       . Make a copy of the original initramfs first and then replace it with the newly generated initramfs.
+       
+        $ sudo cp /boot/initramfs-5.8.15-301.fc33.ppc64le.img/boot/initinitramfs-5.8.15-301.fc33.ppc64le.img.orig
+       
 	```
-	GRUB_TIMEOUT=5
-	GRUB_DISTRIBUTOR="$(sed 's, release .*$,,g' /etc/system-release)"
-	GRUB_DEFAULT=saved
-	GRUB_DISABLE_SUBMENU=true
-	GRUB_TERMINAL_OUTPUT="ofconsole"
-	GRUB_CMDLINE_LINUX="rd.lvm.lv=fedora/root00 rd.luks.uuid=luks-b7ceb5e3-3ca0-4769-a36e-36dc4fa0638f rd.lvm.lv=fedora/swap00 rhgb quiet svm=on xive=off"
-	GRUB_DISABLE_RECOVERY="true"
-	GRUB_ENABLE_BLSCFG=true
-	GRUB_TERMINFO="terminfo -g 80x24 console"
-	GRUB_DISABLE_OS_PROBER=true
-	```
+        $ sudo cp esmb-initrd.img /boot/initramfs-5.8.15-301.fc33.ppc64le.img 
+            
+	
 
 - Regenerate the GRUB config:
 
-	```
-	$ sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+	``` 
+        $ sudo grub2-mkconfig -o /boot/grub2/grub.cfg
 	```
 
 
 - Reboot the VM.
 
-- On next reboot, the VM should boot in secure mode.
+    . On next reboot, the VM should boot in secure mode.
 
-- Note: There is a bug in the host kernel, where sometimes the VM will exit with error -4. 
-  This happens when the VM is in the process of switching from normal-mode to secure-mode.  
-  Don't panic. 
-  Restart the VM with `virsh start fedora32 --console` and it should boot up.
+    . Note: There is a bug in the host kernel, where sometimes the VM will exit with error -4. 
+     This happens when the VM is in the process of switching from normal-mode to secure-mode.  
+      
+    . Don't panic. Restart the VM with `virsh start fedora33 --console` and it should boot up.
+
 
 - Login and verify if it is a secure VM with:
-
-	```
-	[root@localhost ~]# cat /sys/devices/system/cpu/svm
-	1
-	```
+       
+        [root@localhost ~]# cat /sys/devices/system/cpu/svm
+	
+       . The output must be '1'
+        
+	
 
