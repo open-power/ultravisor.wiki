@@ -158,7 +158,7 @@ The steps below help install Fedora33.
 
 [Video showing QEMU build with Secure VM capability](https://www.youtube.com/watch?v=OqcZPXs9jj4)
 
-Build a QEMU that has the PEF capability. This step will not be needed once upstream QEMU has this capability integrated.
+Build a QEMU that has the Secure VM capability. This step will not be needed once upstream QEMU has this capability integrated.
 
 - Run the following commands on the host OS:
 
@@ -241,7 +241,7 @@ Step 1) Make a virtual machine and install Fedora in it:
 
 Step 2) Add a TPM device to the VM and add secure capability:
 
-- Using `virsh edit fedora32`, Add the `qemu` namespace to the kvm domain node:
+- Using `virsh edit fedora33`, Add the `qemu` namespace to the kvm domain node:
 
 	```
 	<domain type='kvm' xmlns:qemu='http://libvirt.org/schemas/domain/qemu/1.0'>
@@ -466,7 +466,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
     This can be done through the web console too.
      
 
-- On reboot, if the file `/sys/firmware/ultravisor/msglog` exists, it means that the Ultravisor is enabled.
+- On reboot, the presence of the file `/sys/firmware/ultravisor/msglog` indicates that the Ultravisor is enabled.
 
 - Enable the cap-svm capability of the fedora33 VM.
      
@@ -504,9 +504,13 @@ Step 2) Add a TPM device to the VM and add secure capability:
 - Install the svm-password-agent rpm. This agent enables VM to boot without user interaction
 
       $ sudo dnf install svm-password-agent-0.1.0-1.noarch.rpm
-  
+      
+      [NOTE: the password agent depends on the availability of the nc command. Make sure it is installed. If not install it]
+ 
+      $ sudo dnf install nmap-ncat
+    
 
-- Regenerate the initramfs to contain the SVM password agent.
+- Regenerate the initramfs to absorb the SVM password agent.
 
    
         mkinitrd /boot/initramfs-5.8.15-301.fc33.ppc64le.img 5.8.15-301.fc33.ppc64le    
@@ -545,11 +549,12 @@ Step 2) Add a TPM device to the VM and add secure capability:
         $ echo \<root disk passphrase\>  > key_file.txt
 
 
-- Generate the owner's public/private key. This is a one-time step taken by the owner of the VM. These keys can be used to generate ESM blobs for any other VMs owned by the same owner.  This generates two files `rsaprivkey` and `rsapubkey`:
+- Generate the owner's public/private key. This is a one-time step taken by the owner of the VM.  This generates two files `rsaprivkey` and `rsapubkey`:
 	
 	$ mkdir esmb; cd esmb
 	$ svm-tool esm generate -p rsapubkey -s rsaprivkey
 	
+   [ NOTE: these two keys can be reused for rekeying other VMs owned by the owner]
 
 - Create an `svm_blob.yml` file and fill in the following contents:
 
@@ -581,8 +586,8 @@ Step 2) Add a TPM device to the VM and add secure capability:
   - _digest/kernel_: is the file containing the the kernel that you want to boot securely.
   - _file_: this section is optional. This section captures any secrets to be made available to the SVM. 
          There has to be one _file_ section per secret
-  - _file/name_ : the name of the secret. This name acts a handle for the SVM to procure the value of the secret
-                  for root disk passphrase, "rootd" is a reserved name. Use it to capture root disk passphrase.
+  - _file/name_ : the name of the secret. This name acts a handle for the SVM to procure the value of the secret.
+                  For root disk passphrase, "rootd" is a reserved name. Use it to capture root disk passphrase.
   - _file/path_ : the name of the file holding the secret. The secret cannot be larger than 64bytes.
 
 
