@@ -11,7 +11,7 @@ At a high level, the following steps must be performed in order to run Ultraviso
 7. Configure Secure Memory to enable PEF/Ultravisor.
 8. Build svm-tools and svm-password-agent rpm.
 9. Convert the VM to a secure VM.
-10. Validate the secrecy of the secure VM.
+10. Validate the confidentiality of the secure VM.
 
 Prerequisites: Protected Execution Framework(PEF) capable Open-power platform, with a Nuvuton TPM.  
 Witherspoon and Mihawk platforms from IBM, have this capability.
@@ -663,9 +663,9 @@ Step 2) Add a TPM device to the VM and add secure capability:
        . The output must be '1'
         
 	
-# Validate secrecy of Secure VM.
+# Validate confidentiality of Secure VM.
 
-[Video showing steps to validate the secrecy of the Secure VM.](https://www.youtube.com/watch?v=l1ROGAkvvJ8)
+[Video showing steps to validate the confidentiality of the Secure VM.](https://www.youtube.com/watch?v=l1ROGAkvvJ8)
 
 -  Take a dump of the Secure VM, and check for any plain text strings.
 
