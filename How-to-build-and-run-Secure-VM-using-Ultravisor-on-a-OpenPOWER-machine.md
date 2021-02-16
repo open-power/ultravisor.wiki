@@ -515,13 +515,12 @@ Step 2) Add a TPM device to the VM and add secure capability:
       $ sudo dnf install nmap-ncat
     
 
-- set an environment variable capturing the version of the kernel.
+- set an environment variable KERN_VER, capturing the version of the kernel.
   
-     This will come in handy as we follow each of the steps below.
-
-     ```export KERN_VER=5.8.15-301.fc33.ppc64le```
+       ```export KERN_VER=5.8.15-301.fc33.ppc64le```
 
      [ please set the KERN_VER to the correct version, depending on the version of the kernel installed in your VM ]
+
 
 -  Regenerate the initramfs to absorb the SVM password agent.
 
@@ -575,6 +574,8 @@ Step 2) Add a TPM device to the VM and add secure capability:
    [ NOTE: these two keys can be reused for rekeying other VMs owned by the owner]
 
 - Create an `svm_blob.yml` file and fill in the following contents:
+
+      [ replace ${KERN_VER} with the correct value ]
 
   
           - origin:
