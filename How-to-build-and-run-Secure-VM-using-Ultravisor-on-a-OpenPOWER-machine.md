@@ -561,7 +561,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
 
 - Generate the owner's public/private key. This is a one-time step taken by the owner of the VM.  This generates two files `rsaprivkey` and `rsapubkey`:
 	
-	$ mkdir esmb; cd esmb
+	```
 	$ svm-tool esm generate -p rsapubkey -s rsaprivkey
 	
    [ NOTE: these two keys can be reused for rekeying other VMs owned by the owner]
