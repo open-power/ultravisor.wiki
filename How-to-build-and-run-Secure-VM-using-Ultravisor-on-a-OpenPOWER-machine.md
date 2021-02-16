@@ -515,10 +515,18 @@ Step 2) Add a TPM device to the VM and add secure capability:
       $ sudo dnf install nmap-ncat
     
 
-- Regenerate the initramfs to absorb the SVM password agent.
+- set an environment variable capturing the version of the kernel.
+  
+     This will come in handy as we follow each of the steps below.
+
+     ```export KERN_VER=5.8.15-301.fc33.ppc64le```
+
+     [ please set the KERN_VER to the correct version, depending on the version of the kernel installed in your VM ]
+
+-  Regenerate the initramfs to absorb the SVM password agent.
 
    
-        mkinitrd /boot/initramfs-5.8.15-301.fc33.ppc64le.img 5.8.15-301.fc33.ppc64le    
+        mkinitrd /boot/initramfs-${KERN_VER}.img ${KERN_VER}    
 
 - Install the svm-tool RPM. The tools help create digital-data to secure boot the VM. The digital data is called Enter-Secure-Mode blob, also known as ESM-blob.
         
@@ -531,11 +539,11 @@ Step 2) Add a TPM device to the VM and add secure capability:
 
 -  Copy the kernel image into the directory.
        
-          $ cp /boot/vmlinuz-5.8.15-301.fc33.ppc64le .
+          $ cp /boot/vmlinuz-${KERN_VER} .
 
 -  Copy the initramfs image into the directory.
  
-          $ cp /boot/initramfs-5.8.15-301.fc33.ppc64le.img .
+          $ cp /boot/initramfs-${KERN_VER}.img .
 
 - Collect the kernel command line parameters in a file name 'cmd' and append svm related options.
 
@@ -573,15 +581,15 @@ Step 2) Add a TPM device to the VM and add secure capability:
                pubkey:        "rsapubkey"
                seckey:              "rsaprivkey"
           - recipient:
-               comment:       "mihawk70 TPM"
+               comment:       "HOSTNAME TPM"
                pubkey:              "tpmrsapubkey.pem"
           - file:
                name:              "rootd"
                path:              "key_file.txt"
           - digest:
-               args:              "BOOT_IMAGE=(ieee1275/disk,msdos2)/vmlinuz-5.8.15-301.fc33.ppc64le root=UUID=b3ed8c1f-2d8a-443f-993e-d708d7270674 ro rootflags=subvol=root rd.luks.uuid=luks-0219595c-4d6b-43e0-93b6-323be505d6c0 console=hvc0 svm=on xive=off"
-               initramfs:       "initramfs-5.8.15-301.fc33.ppc64le.img"
-               kernel:              "vmlinuz-5.8.15-301.fc33.ppc64le"
+               args:              "BOOT_IMAGE=(ieee1275/disk,msdos2)/vmlinuz-${KERN_VER} root=UUID=b3ed8c1f-2d8a-443f-993e-d708d7270674 ro rootflags=subvol=root rd.luks.uuid=luks-0219595c-4d6b-43e0-93b6-323be505d6c0 console=hvc0 svm=on xive=off"
+               initramfs:       "initramfs-${KERN_VER}.img"
+               kernel:              "vmlinuz-${KERN_VER}"
     
      
 
@@ -602,7 +610,8 @@ Step 2) Add a TPM device to the VM and add secure capability:
 
 
 
-- Generate the ESM blob (ESM stands for Enter Secure Mode).  
+- Generate the ESM blob (ESM stands for Enter Secure Mode). 
+        [make sure binutils package is installed on the system  ```dnf install binutils```] 
         
 	```$ svm-tool esm make -b test_esmb.dtb -y svm_blob.yml```
         
@@ -614,7 +623,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
 
 - Add the ESM blob to the initramfs and generate a new initramfs:
 
-        $ svm-tool svm add -i initramfs-5.8.15-301.fc33.ppc64le.img -b test_esmb.dtb -f esmb-initrd.img
+        $ svm-tool svm add -i initramfs-${KERN_VER}.img -b test_esmb.dtb -f esmb-initrd.img
 	
 
           This will generate a new initramfs in the file `esmb-initrd.img`.
@@ -642,10 +651,10 @@ Step 2) Add a TPM device to the VM and add secure capability:
 - Replace the initramfs in the /boot directory:
        . Make a copy of the original initramfs first and then replace it with the newly generated initramfs.
        
-        $ sudo cp /boot/initramfs-5.8.15-301.fc33.ppc64le.img/boot/initinitramfs-5.8.15-301.fc33.ppc64le.img.orig
+        $ sudo cp /boot/initramfs-${KERN_VER}.img/boot/initinitramfs-${KERN_VER}.img.orig
        
 	```
-        $ sudo cp esmb-initrd.img /boot/initramfs-5.8.15-301.fc33.ppc64le.img 
+        $ sudo cp esmb-initrd.img /boot/initramfs-${KERN_VER}.img 
             
 	
 
