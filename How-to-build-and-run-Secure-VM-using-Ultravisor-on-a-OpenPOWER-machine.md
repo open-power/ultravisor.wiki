@@ -545,13 +545,18 @@ Step 2) Add a TPM device to the VM and add secure capability:
 - Get the host TPM's public wrapping key
 
         Run the following command on the host:
-	$ sudo tssreadpublic -ho 81800001 -opem tpmrsapubkey.pem
+
+     ```
+         $ sudo tssreadpublic -ho 81800001 -opem tpmrsapubkey.pem
+     ```
 
         copy the file tpmrsapubkey.pem to the 'key' directory on the guest.
 
 - create a file key_file.txt and capture the root disk passphrase in that file.
         
-        $ echo \<root disk passphrase\>  > key_file.txt
+        $ echo "root disk passphrase"  > key_file.txt
+
+        eg: if your root disk passphrase is "abc123":   echo "abc123" > key_file.txt
 
 
 - Generate the owner's public/private key. This is a one-time step taken by the owner of the VM.  This generates two files `rsaprivkey` and `rsapubkey`:
