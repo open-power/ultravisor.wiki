@@ -540,7 +540,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
 - Collect the kernel command line parameters in a file name 'cmd' and append svm related options.
 
           $ cat /proc/cmdline > cmd
-          $ sed -ie 's/\$svm=on xive=off//g' cmd
+          $ sed -ie 's/$/svm=on xive=off//g' cmd
 
 - Get the host TPM's public wrapping key
 
