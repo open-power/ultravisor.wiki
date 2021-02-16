@@ -540,7 +540,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
 - Collect the kernel command line parameters in a file name 'cmd' and append svm related options.
 
           $ cat /proc/cmdline > cmd
-          $ sed -ie 's/$/svm=on xive=off/g' cmd
+          $ sed -ie 's/$/ svm=on xive=off/g' cmd
 
 - Get the host TPM's public wrapping key
 
@@ -577,7 +577,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
                pubkey:              "tpmrsapubkey.pem"
           - file:
                name:              "rootd"
-               path:              "key-file.txt"
+               path:              "key_file.txt"
           - digest:
                args:              "BOOT_IMAGE=(ieee1275/disk,msdos2)/vmlinuz-5.8.15-301.fc33.ppc64le root=UUID=b3ed8c1f-2d8a-443f-993e-d708d7270674 ro rootflags=subvol=root rd.luks.uuid=luks-0219595c-4d6b-43e0-93b6-323be505d6c0 console=hvc0 svm=on xive=off"
                initramfs:       "initramfs-5.8.15-301.fc33.ppc64le.img"
