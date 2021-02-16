@@ -296,7 +296,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
 	</qemu:commandline>
 	```
 
-       ' pseries,cap-svm=off '  option in the qemu commandline enables the SVM capability in the VM, 
+       ' pseries,cap-svm=off '  option in the qemu commandline primes the SVM capability in the VM, 
        but does not enable it. All the other virtio related args must be explicitly specified as above.
        There are patches from David Gibson which will unneccessiate these options. Once the patches
        are merged, the options can be deleted.
@@ -479,6 +479,11 @@ Step 2) Add a TPM device to the VM and add secure capability:
 [Video showing the steps to create the svm-tools and svm-password-agent rpm](https://www.youtube.com/watch?v=MWDI0Z4Agfo)
 
 - This step can be skipped, if you have already installed the rpms.
+
+- install rpm-build and poetry rpms
+     ``` 
+           dnf install poetry rpm-build
+     ```
 
 - clone the svm-tools repository
      ```
