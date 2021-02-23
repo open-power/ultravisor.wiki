@@ -30,16 +30,14 @@ Step by step description of each task follows.
  
  2. cd op-build 
 
-# checkout the ultravisor branch
- 3. git checkout origin/ultravisor -t -b ultravisor 
 
- 4. git submodule init && git submodule update 
+ 3. git submodule init && git submodule update 
 
 #install all the dependencies to build the pnor.
- 5. bash dependency_install.sh 
+ 4. bash dependency_install.sh 
 
 #build the pnor for mihawk or witherspoon.
- 6. ./op-build mihawk_ultravisor_defconfig  && ./op-build
+ 5. ./op-build mihawk_ultravisor_defconfig  && ./op-build
                  OR
     ./op-build witherspoon_ultravisor_defconfig && ./op-build
 
