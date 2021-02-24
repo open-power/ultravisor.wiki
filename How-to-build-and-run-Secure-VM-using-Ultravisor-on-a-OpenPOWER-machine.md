@@ -27,8 +27,7 @@ Step by step description of each task follows.
 
 NOTE: The steps below are verified to work on Ubuntu 18.04 and on RHEL8.3.
 
-These steps do no work on Fedora32 and above. Some packages fail to compile, because the compiler seems to be enforcing stricter rules.
-
+These steps do not work on Fedora32 and above, because some packages fail to compile; the compiler seems to be enforcing stricter rules.
 
  ```
  1. git clone https://github.com/rampai/op-build.git
