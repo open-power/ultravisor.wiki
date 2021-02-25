@@ -549,7 +549,9 @@ Step 2) Add a TPM device to the VM and add secure capability:
 - Collect the kernel command line parameters in a file name 'cmd' and append svm related options.
 
           $ cat /proc/cmdline > cmd
-          $ sed -ie 's/$/ svm=on xive=off/g' cmd
+          $ sed -ie 's/$/ svm=on xive=off swiotlb=262144/g' cmd
+
+   [NOTE: xive is currently not supported in SVMs, so explicitly switch it off.  Also I/O in secure VM have to be bounced through a bounce buffer.  Ensure enough number of bounce buffers are available to enable I/O intensive workload using the option swiotlb=2642144 ]
 
 - Get the host TPM's public wrapping key
 
@@ -590,7 +592,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
                name:              "rootd"
                path:              "key_file.txt"
           - digest:
-               args:              "BOOT_IMAGE=(ieee1275/disk,msdos2)/vmlinuz-${KERN_VER} root=UUID=b3ed8c1f-2d8a-443f-993e-d708d7270674 ro rootflags=subvol=root rd.luks.uuid=luks-0219595c-4d6b-43e0-93b6-323be505d6c0 console=hvc0 svm=on xive=off"
+               args:              "BOOT_IMAGE=(ieee1275/disk,msdos2)/vmlinuz-${KERN_VER} root=UUID=b3ed8c1f-2d8a-443f-993e-d708d7270674 ro rootflags=subvol=root rd.luks.uuid=luks-0219595c-4d6b-43e0-93b6-323be505d6c0 console=hvc0 svm=on xive=off swiotlb=262144"
                initramfs:       "initramfs-${KERN_VER}.img"
                kernel:              "vmlinuz-${KERN_VER}"
     
@@ -635,7 +637,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
 
 	
 
-- Edit the file `/etc/default/grub` to add `svm=on xive=off` to the `GRUB_CMDLINE_LINUX` variable.
+- Edit the file `/etc/default/grub` to add `svm=on xive=off swiotlb=262144` to the `GRUB_CMDLINE_LINUX` variable.
 
         This is my grub file:
         ```
@@ -644,7 +646,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
         GRUB_DEFAULT=saved
         GRUB_DISABLE_SUBMENU=true
         GRUB_TERMINAL_OUTPUT="ofconsole"
-        GRUB_CMDLINE_LINUX="rd.luks.uuid=luks-0219595c-4d6b-43e0-93b6-323be505d6c0 console=hvc0 svm=on xive=off"
+        GRUB_CMDLINE_LINUX="rd.luks.uuid=luks-0219595c-4d6b-43e0-93b6-323be505d6c0 console=hvc0 svm=on xive=off swiotlb=262144"
         GRUB_DISABLE_RECOVERY="true"
         GRUB_ENABLE_BLSCFG=true
         GRUB_TERMINFO="terminfo -g 80x24 console"
