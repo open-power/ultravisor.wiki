@@ -551,7 +551,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
           $ cat /proc/cmdline > cmd
           $ sed -ie 's/$/ svm=on xive=off swiotlb=262144/g' cmd
 
-   [NOTE: xive is currently not supported in SVMs, so explicitly switch it off.  Also I/O in secure VM have to be bounced through a bounce buffer.  Ensure enough number of bounce buffers are available to enable I/O intensive workload using the option swiotlb=2642144 ]
+   [NOTE: xive is currently not supported in SVMs, so explicitly switch it off.  Also I/O in secure VM have to be bounced through a bounce buffer.  Ensure enough number of bounce buffers are available to enable I/O intensive workload using the option swiotlb=262144 ]
 
 - Get the host TPM's public wrapping key
 
