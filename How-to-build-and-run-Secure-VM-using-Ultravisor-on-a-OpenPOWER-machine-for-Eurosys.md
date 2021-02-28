@@ -245,7 +245,7 @@ Step 1) Make a virtual machine and install Fedora in it:
 	```
 
 - Connect to the VNC port from your local machine using `vncviewer localhost:2202`
-- Type in the VNC password that was created in earlier and start the installation of Fedora.
+- Type in the VNC password that was created in earlier step and start the installation of Fedora.
 - During installation select _'encrypt my data'_ to encrypt the root disk and use a suitable disk password.
 - Once installation is complete the VM is shut down. Restart it and make sure it is good and healthy:
 
