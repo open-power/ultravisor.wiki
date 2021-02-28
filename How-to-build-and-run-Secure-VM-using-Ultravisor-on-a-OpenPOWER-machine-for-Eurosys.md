@@ -88,7 +88,7 @@ Step 1) Flash the new PNOR that contains the Ultravisor firmware:
 
 - Login into the BMC web interface
 
-**[Eurosys artifact notes:   in a browser connect to https://localhost:2201 .  login credentials will be made available in the artifact page.]**
+**[Eurosys artifact notes:   in a browser connect to https://localhost:2201 .  login credentials will be made available in the README file in the home directory of etna-yz]**
 
 - Click on _'Server Configuration'_
 - Click on _'Firmware'_
@@ -482,7 +482,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
 
 	```
 	$ ssh root@localhost -p 2201   
-           use the same root/password credentials captured in the artifact page.
+           use the same root/password credentials captured in the README file residing in the home directory on etna-yz.res.ibm.com.
         $ root@witherspoon:~# obmcutil --wait poweroff && obmcutil --wait poweron
         
 
