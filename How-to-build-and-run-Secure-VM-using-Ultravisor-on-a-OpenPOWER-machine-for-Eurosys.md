@@ -75,9 +75,6 @@ These steps do not work on Fedora32 and above, because some packages fail to com
 [Video showing steps to Flash Ultravisor enabled PNOR on POWER9 Mihawk ](https://www.youtube.com/watch?v=k_Ylq1raTdk)
 
 
-NOTE: step (1) and (2) must be handled by an expert.
-These steps can be skipped, if the pnor image is signed by your platform vendor.
-
 **[Eurosys artifact note: These steps have to be executed on the BMC of danby-yz.res.ibm.com. ]**
 
 Step 1) Flash the new PNOR that contains the Ultravisor firmware:
