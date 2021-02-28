@@ -30,7 +30,7 @@ Step by step description of each task follows.
  
 **(machine 1) etna-yz.res.ibm.com  - This machine is PEF configured, enabled and has a Secure VM already configured. Use this machine to only run benchmarks (step c),  or to convert a VM to SVM (step b) followed by running benchmarks (step c).** 
 **For step (c) use the ready made fed32-svm VM.  For step (b) you have the option of skipping some steps and just execute substeps ix and x. If you choose to do that you can use the readymade fed32-for-converting-to-SVM VM.**
-**Also this machine can be used to build PNOR firmware. Do not flash any new firmware on this machine.**
+**Also this machine can be used to build PNOR firmware.**
 
 **(machine 2) danby-yz.res.ibm.com -  This machine is PEF capable, but is not PEF enabled.**
         **Use this machine to execute steps a, b and c.]**
