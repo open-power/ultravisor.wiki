@@ -203,8 +203,7 @@ Build a QEMU that has the Secure VM capability. This step will not be needed onc
 
 - All the QEMU binaries will be installed in `/usr/local/bin`
 
-- Disable SELinux: edit `/etc/selinux/config` and set it to disabled.  Or configure it to allow access to files in /usr/local/bin.
-  Without this change, libvirt fails to launch QEMU from /usr/local/bin.
+- Disable SELinux: edit `/etc/selinux/config` and set it to disabled and reboot the machine.  Or configure it to allow access to files in /usr/local/bin. Without this change, libvirt fails to launch QEMU from /usr/local/bin.
 
 
 
