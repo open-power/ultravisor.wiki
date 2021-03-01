@@ -37,7 +37,7 @@ Step by step description of each task follows.
 
 
 
-#  Build the PNOR
+# i. Build the PNOR
 
 [Video showing the steps to build the Ultravisor enabled PNOR.](https://www.youtube.com/watch?v=jJu76-7oN2c)
 
@@ -71,7 +71,7 @@ These steps do not work on Fedora32 and above, because some packages fail to com
 ```
 
 
-#  Install the PNOR image
+# ii. Install the PNOR image
 [Video showing steps to Flash Ultravisor enabled PNOR on POWER9 Mihawk ](https://www.youtube.com/watch?v=k_Ylq1raTdk)
 
 
@@ -120,7 +120,7 @@ Step 4) Boot up the server:
 	$ ssh localhost -p 2203
 	```
 
-# Install OS on the Host
+# iii. Install OS on the Host
 
 [Video showing Fedora33 Install  on the POWER9 Mihawk](https://www.youtube.com/watch?v=44WI1JPa4MI)
 
@@ -147,7 +147,7 @@ The steps below help install Fedora33.
 -  Follow the on screen instructions to install the OS.
 
 
-# Build and Install a NUVOTON TPM enabled kernel.
+# iv. Build and Install a NUVOTON TPM enabled kernel.
 
 [Video showing kernel build with enablement for Nuvoton TPM driver](https://www.youtube.com/watch?v=IuSQ0WruxXI)
 
@@ -173,7 +173,7 @@ The steps below help install Fedora33.
 - reboot the machine and boot up on the newly built kernel.
 
 
-# Build QEMU
+# v. Build QEMU
 
 [Video showing QEMU build with Secure VM capability](https://www.youtube.com/watch?v=OqcZPXs9jj4)
 
@@ -207,7 +207,7 @@ Build a QEMU that has the Secure VM capability. This step will not be needed onc
 
 
 
-# Install and configure VM
+# vi. Install and configure VM
 
 [Video showing steps to build and configure a normal VM, with the ability to convert to secure VM later.](https://www.youtube.com/watch?v=1twieh-ee_8 )
 
@@ -442,7 +442,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
 ```
 
 
-# Configure secure memory to enable the Ultravisor.
+# vii. Configure secure memory to enable the Ultravisor.
 
 [Video showing steps to enable Ultravisor and enable secure-capability in the VM](https://www.youtube.com/watch?v=XkH8-vBobrY)
 
@@ -509,7 +509,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
 
 
 
-# Build svm-tools and svm-password-agent rpm
+# viii. Build svm-tools and svm-password-agent rpm
 
 [Video showing the steps to create the svm-tools and svm-password-agent rpm](https://www.youtube.com/watch?v=MWDI0Z4Agfo)
 
@@ -536,7 +536,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
    The the svm-tools and svm-password agent rpm is now ready under RPMDIR directory.
 
 
-#  Convert the VM to a secure VM.
+# ix. Convert the VM to a secure VM.
 
 [Video showing the steps to convert a VM to secure VM ](https://www.youtube.com/watch?v=bKwyb9IsvXo)
 
@@ -741,7 +741,7 @@ e9bd4457da rd.lvm.lv=fedora/swap console=hvc0 svm=on xive=off swiotlb=262144"
        . The output must be '1'
         
 	
-# Validate confidentiality of Secure VM.
+# x. Validate confidentiality of Secure VM.
 
 [Video showing steps to validate the confidentiality of the Secure VM.](https://www.youtube.com/watch?v=l1ROGAkvvJ8)
 
