@@ -2,21 +2,21 @@
 
 At a high level, the following steps must be performed in order to run Ultravisor-secured guests on an OpenPOWER machine:
 
-Step A
+Task A
 * 1. Build a PNOR image with Ultravisor enabled Firmware.
 * 2. Install the PNOR image.
 * 3. Install OS on the Host.
 * 4. Build and Install NUVOTON TPM enabled Kernel.
 * 5. Build and install QEMU with support for Secure VM.
 
-Step B
+Task B
 * 6. Install and configure a VM.
 * 7. Configure Secure Memory to enable PEF/Ultravisor.
 * 8. Build svm-tools and svm-password-agent rpm.
 * 9. Convert the VM to a secure VM.
 * 10. Validate the confidentiality of the secure VM.
 
-Step C
+Task C
 * https://github.com/mvle/eurosys2021_PEF_OpenPOWER
 
 Prerequisites: Protected Execution Framework(PEF) capable Open-power platform, with a Nuvuton TPM.  
@@ -28,12 +28,12 @@ Step by step description of each task follows.
 
 **[Eurosys artifact note: We have setup two machines.**
  
-**(machine 1) etna-yz.res.ibm.com  - This machine is PEF configured, enabled and has a Secure VM already configured. Use this machine to only run benchmarks (step C),  or to convert a VM to SVM (step B) followed by running benchmarks (step C).** 
-**For step (C) use the ready made fed32-svm VM.  For step (B) you have the option of skipping some steps and just execute substeps ix and x. If you choose to do that you can use the readymade fed32-for-converting-to-SVM VM.**
+**(machine 1) etna-yz.res.ibm.com  - This machine is PEF configured, enabled and has a Secure VM already configured. Use this machine to only run benchmarks (Task C),  or to convert a VM to SVM (Task B) followed by running benchmarks (Task C).** 
+**For Task (C) use the ready made fed32-svm VM.  For Task (B) you have the option of skipping some steps and just execute substeps ix and x. If you choose to do that you can use the readymade fed32-for-converting-to-SVM VM.**
 **Also this machine can be used to build PNOR firmware.**
 
 **(machine 2) danby-yz.res.ibm.com -  This machine is PEF capable, but is not PEF enabled.**
-        **Use this machine to execute steps A, B and C.]**
+        **Use this machine to execute Tasks A, B and C.]**
 
 
 
