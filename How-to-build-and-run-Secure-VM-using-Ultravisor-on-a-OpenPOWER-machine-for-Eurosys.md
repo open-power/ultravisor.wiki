@@ -88,7 +88,7 @@ Step 1) Flash the new PNOR that contains the Ultravisor firmware:
 
 - Login into the BMC web interface
 
-**[Eurosys artifact notes:   in a browser connect to https://localhost:2201 .  login credentials will be made available in the README file in the home directory of etna-yz]**
+**[Eurosys artifact notes:   in a browser connect to https://localhost:2201 .  It will warn you of invalid certificate. Ignore it for now, and proceed.  login credentials will be made available in the README file in the home directory of etna-yz]**
 
 - Click on _'Server Configuration'_
 - Click on _'Firmware'_
