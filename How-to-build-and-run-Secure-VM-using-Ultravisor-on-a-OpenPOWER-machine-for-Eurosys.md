@@ -211,7 +211,7 @@ Build a QEMU that has the Secure VM capability. This step will not be needed onc
 
 [Video showing steps to build and configure a normal VM, with the ability to convert to secure VM later.](https://www.youtube.com/watch?v=1twieh-ee_8 )
 
-Step 1) Make a virtual machine and install Fedora in it:
+Step 1) Make a virtual machine and install Fedora32 in it:
 
 - Launch virt-install:
 
