@@ -49,7 +49,8 @@ These steps do not work on Fedora32 and above, because some packages fail to com
 **[Eurosys artifact note: Login into etna-yz.res.ibm.com as eurosys_r1**
   **or eurosys_r2.  `ssh eurosys_r1@etna-yz.res.ibm.com`.**
    **We have setup a ubuntu18.04 VM on that machine. Login into that VM.**
-   **`ssh ubuntu18.04`  and follow the steps below.]**
+   **`ssh ubuntu18.04`  and follow the steps below.   
+   If the VM is not active, start it using `sudo virsh start ubuntu18.04 --console`]**
 
 **[Eurosys artifact note: If you choose to skip this step, you can use a ready-made pnor made available in your home directory on etna-yz. Name of the pnor file is witherspoon.uv.pnor.squashfs.tar ]**
 
@@ -561,7 +562,9 @@ Step 2) Add a TPM device to the VM and add secure capability:
 -  Regenerate the initramfs to absorb the SVM password agent.
 
    
-        mkinitrd /boot/initramfs-${KERN_VER}.img ${KERN_VER}    
+        mkinitrd /boot/initramfs-${KERN_VER}.img ${KERN_VER}  
+            
+      [ use --force option if it complains  ]
 
 - Install the svm-tool RPM. The tools help create digital-data to secure boot the VM. The digital data is called Enter-Secure-Mode blob, also known as ESM-blob.
         
