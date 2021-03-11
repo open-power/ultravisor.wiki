@@ -143,7 +143,18 @@ The steps below help install Fedora33.
    
 
 **[Eurosys artifact notes:  use the following**
-**_ip=129.34.18.24::129.34.18.2:129.34.18.255:danby-yz.res.ibm.com:enP52p1s0f2:none nameserver=129.34.20.80 nameserver=129.34.20.80 inst.vnc inst.stage2=http://mirrors.rit.edu/fedora/fedora-secondary/releases/33/Server/ppc64le/os/_]**
+**_ip=129.34.18.24::129.34.18.2:129.34.18.255:danby-yz.res.ibm.com:enP52p1s0f2:none nameserver=129.34.20.80 nameserver=129.34.20.80 inst.vnc inst.stage2=http://mirrors.rit.edu/fedora/fedora-secondary/releases/33/Server/ppc64le/os/_**
+
+_If the petiboot networking is not up, configure it by _
+_(a) select 'System Configuration'_
+_(b) select  'Static IP configuration'_
+_(c) select 'enP52p1s0f2'_
+_(d) In IP/mask, fill in 129.34.18.24/24_
+_(e) In Gateway, fill in 129.34.18.2_
+_(f) in DNS Server(s): Fill in 129.34.20.80_
+_(g) Select OK._
+
+**]**
 
 - Select OK.
 
