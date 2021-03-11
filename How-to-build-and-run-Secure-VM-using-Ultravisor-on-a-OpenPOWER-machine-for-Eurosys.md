@@ -143,7 +143,7 @@ The steps below help install Fedora33.
    
 
 **[Eurosys artifact notes:  use the following**
-**_ip=129.34.18.24::129.34.18.2:255.255.255.0:danby-yz.res.ibm.com:enP52p1s0f2:none nameserver=129.34.20.80 inst.vnc inst.stage2=http://mirrors.rit.edu/fedora/fedora-secondary/releases/33/Server/ppc64le/os/_]**
+**_ip=129.34.18.24::129.34.18.2:129.34.18.255:danby-yz.res.ibm.com:enP52p1s0f2:none nameserver=129.34.20.80 nameserver=129.34.20.80 inst.vnc inst.stage2=http://mirrors.rit.edu/fedora/fedora-secondary/releases/33/Server/ppc64le/os/_]**
 
 - Select OK.
 
