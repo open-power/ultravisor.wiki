@@ -154,6 +154,9 @@ _(e) In Gateway, fill in 129.34.18.2_
 _(f) in DNS Server(s): Fill in 129.34.20.80_
 _(g) Select OK._
 
+
+**Feel free to wipeout/overwrite the current OS installation on this machine.**
+
 **]**
 
 - Select OK.
