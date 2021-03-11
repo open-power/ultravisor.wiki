@@ -50,7 +50,8 @@ These steps do not work on Fedora32 and above, because some packages fail to com
   **or eurosys_r2.  `ssh eurosys_r1@etna-yz.res.ibm.com`.**
    **We have setup a ubuntu18.04 VM on that machine. Login into that VM.**
    **`ssh ubuntu18.04`  and follow the steps below.   
-   If the VM is not active, start it using `sudo virsh start ubuntu18.04 --console`]**
+   If the VM is not active, start it using `sudo virsh start ubuntu18.04 --console`.  
+   The root disk passphrase is captured in the README file in the home directory in etna-yz]**
 
 **[Eurosys artifact note: If you choose to skip this step, you can use a ready-made pnor made available in your home directory on etna-yz. Name of the pnor file is witherspoon.uv.pnor.squashfs.tar ]**
 
@@ -118,8 +119,9 @@ Step 4) Boot up the server:
 - Connect to the console of the machine, to confirm that it boots up correctly:
 
 	```
-	$ ssh localhost -p 2203
+	$ ssh localhost -p 2203 -l root
 	```
+**[Eurosys artifact note: use the BMC root password captured in the README file in the home directory on etna]**
 
 # iii. Install OS on the Host
 
