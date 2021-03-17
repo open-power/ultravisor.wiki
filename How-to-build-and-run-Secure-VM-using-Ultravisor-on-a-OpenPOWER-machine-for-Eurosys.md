@@ -36,6 +36,7 @@ Step by step description of each task follows.
         **Use this machine to execute Tasks A, B and C.]**
 
 
+The instructions on how to update just the ultravisor firmware, is captured in the last section.
 
 # i. Build the PNOR
 
