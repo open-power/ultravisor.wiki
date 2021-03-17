@@ -777,5 +777,66 @@ e9bd4457da rd.lvm.lv=fedora/swap console=hvc0 svm=on xive=off swiotlb=262144"
      ```$ strings /home/f32.secure.dump | grep netdev```
 
 
+# HOW TO UPDATE JUST THE ULTRAVISOR ?
+
+- Clone the ultravisor repository.
+
+```           git clone https://github.com/open-power/ultravisor.git```
+
+```           cd ultravisor```
+
+
+
+
+* Checkout the correct version of the ultravisor. The commit-id used in the PNOR is 52857eb.  The commit-id that fixes the H_CEDE hcall bug is e9c930f.  
+
+```          git checkout e9c930f -b eurosys-eval```
+           
+
+
+
+
+* compile the ultravisor
+
+```           make -j$(nproc) ```
+
+     A ultravisor binary file ultra.lid.xz.stb is generated.
+
+
+
+
+* Setup the tunnel to the BMC of the danby-yz.res.ibm.com.  Keep this tunnel active.
+
+```         ssh eurosys_r1@etna-yz.res.ibm.com -L 2222:192.168.2.21:22 ```
+
+
+
+* In a separate terminal, copy the ultravisor binary file ultra.lid.xz.stb to the BMC.
+
+```         scp ultra.lid.xz.stb  root@localhost:/usr/local/share/pnor/UVISOR -P 2222```
+              
+        [ The root password of the BMC is available in the README file in the home directory on the machine etna-yz.  ]         
+  
+
+
+* Login into the BMC
+
+```       ssh root@localost -p 2222```
+
+
+
+* Restart the server
+
+```         obmcutil chassisoff && sleep 10 && systemctl restart mboxd.service && obmcutil chassison && sleep 10 && obmcutil poweron```
+
+             you should start seeing the bootup messages on the console.
+
+
+
+* Once the machine is fully booted, verify the version of the active ultravisor.
+
+``` head -1 /sys/firmware/ultravisor/msglog ```             
+
+
 
 ***
