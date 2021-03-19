@@ -68,6 +68,8 @@ These steps do not work on Fedora32 and above, because some packages fail to com
 #install all the dependencies to build the pnor.
  4. bash dependency_install.sh 
 
+**[Eurosys NOTE: your password to get sudo privileges is in the README file in your home directory on etna-ya]**
+
 #build the pnor for witherspoon.
  5.  ./op-build witherspoon_ultravisor_defconfig && ./op-build
 
