@@ -73,7 +73,8 @@ These steps do not work on Fedora32 and above, because some packages fail to com
 
 #build the pnor for witherspoon.
  5.  ./op-build witherspoon_ultravisor_defconfig && ./op-build
-
+      
+       This takes about two hours to complete. FYI
 ```
 
 
