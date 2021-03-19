@@ -164,6 +164,7 @@ _(g) Select OK._
 
 -  Follow the on screen instructions to install the OS.
 
+**[Eurosys artifact notes:  Please document the root password of this machine in a file danby_info.txt in your home directory on the machine etna-yz. This will enable us to support you in case help is needed.]**
 
 # iv. Build and Install a NUVOTON TPM enabled kernel.
 
