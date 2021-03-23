@@ -76,7 +76,7 @@ These steps do not work on Fedora32 and above, because some packages fail to com
       
        This takes about two hours to complete. FYI
 
-       The file pnor is generated in the file witherspoon.pnor.squashfs.tar in the directory output/images
+       The pnor is generated in the file witherspoon.pnor.squashfs.tar in the directory output/images
 ```
 
 
