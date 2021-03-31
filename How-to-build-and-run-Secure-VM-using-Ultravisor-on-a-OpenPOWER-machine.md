@@ -45,8 +45,11 @@ These steps do not work on Fedora32 and above, because some packages fail to com
                  OR
     ./op-build witherspoon_ultravisor_defconfig && ./op-build
 
+    This takes about two hours to complete.  The PNOR is generated in the file 
+    mihawk.pnor.squashfs.tar or witherspoon.pnor.squashfs.tar; depending on your config file, 
+    in the directory output/images
 ```
-
+    
 
 # Install the PNOR image
 [Video showing steps to Flash Ultravisor enabled PNOR on POWER9 Mihawk ](https://www.youtube.com/watch?v=k_Ylq1raTdk)
@@ -300,7 +303,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
 
        ' pseries,cap-svm=off '  option in the qemu commandline primes the SVM capability in the VM, 
        but does not enable it. All the other virtio related args must be explicitly specified as above.
-       There are patches from David Gibson which will unneccessiate these options. Once the patches
+       There are patches from David Gibson which will un-neccessiate these options. Once the patches
        are merged, the options can be deleted.
  
 - Save the XML file and exit the editor.
@@ -579,7 +582,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
 
 - Create an `svm_blob.yml` file and fill in the following contents:
 
-      [ replace ${KERN_VER} with the correct value ]
+      [ replace ${KERN_VER} with the correct value. Also replace ${cmd} with the contents of the file cmd ]
 
   
           - origin:
@@ -592,7 +595,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
                name:              "rootd"
                path:              "key_file.txt"
           - digest:
-               args:              "BOOT_IMAGE=(ieee1275/disk,msdos2)/vmlinuz-${KERN_VER} root=UUID=b3ed8c1f-2d8a-443f-993e-d708d7270674 ro rootflags=subvol=root rd.luks.uuid=luks-0219595c-4d6b-43e0-93b6-323be505d6c0 console=hvc0 svm=on xive=off"
+               args:              "${cmd}"
                initramfs:       "initramfs-${KERN_VER}.img"
                kernel:              "vmlinuz-${KERN_VER}"
     
@@ -613,9 +616,28 @@ Step 2) Add a TPM device to the VM and add secure capability:
                   For root disk passphrase, "rootd" is a reserved name. Use it to capture root disk passphrase.
   - _file/path_ : the name of the file holding the secret. The secret cannot be larger than 64bytes.
 
+Here is an example `svm_blob.yml` file
 
+```
+- origin:
+         pubkey:   "rsapubkey"
+         seckey:   "rsaprivkey"
+- recipient:
+         comment:  "etna TPM"
+         pubkey:   "tpmrsapubkey.pem"
+- file:
+         name:  "rootd"
+         path:  "key_file.txt"
+- digest:
+         args:  "BOOT_IMAGE=/vmlinuz-5.10.15-100.fc32.ppc64le root=/dev/mapper/ff
+edora-root ro rd.lvm.lv=fedora/root rd.luks.uuid=luks-2b39ebb5-2910-421a-a8aa-a44
+e9bd4457da rd.lvm.lv=fedora/swap console=hvc0 svm=on xive=off swiotlb=262144"
+         initramfs: "initramfs-5.10.15-100.fc32.ppc64le.img"
+         kernel:    "vmlinuz-5.10.15-100.fc32.ppc64le"
+```
 
 - Generate the ESM blob (ESM stands for Enter Secure Mode). 
+
         [make sure binutils package is installed on the system  ```dnf install binutils```] 
         
 	```$ svm-tool esm make -b test_esmb.dtb -y svm_blob.yml```
@@ -624,16 +646,14 @@ Step 2) Add a TPM device to the VM and add secure capability:
         - This will generate the ESM blob in the file `test_esmb.dtb`.
 
         - NOTE: ESM blob is sometimes referred to as ESM-operand.
-
+ 
 
 - Add the ESM blob to the initramfs and generate a new initramfs:
 
         $ svm-tool svm add -i initramfs-${KERN_VER}.img -b test_esmb.dtb -f esmb-initrd.img
 	
 
-          This will generate a new initramfs in the file `esmb-initrd.img`.
-
-
+      
 
 	
 
@@ -678,7 +698,7 @@ Step 2) Add a TPM device to the VM and add secure capability:
     . Note: There is a bug in the host kernel, where sometimes the VM will exit with error -4. 
      This happens when the VM is in the process of switching from normal-mode to secure-mode.  
       
-    . Don't panic. Restart the VM with `virsh start fedora33 --console` and it should boot up.
+    . Don't panic. Destroy and Restart the VM with `virsh destroy fedora33; virsh start fedora33 --console` and it should boot up.
 
 
 - Login and verify if it is a secure VM with:
@@ -700,3 +720,54 @@ Step 2) Add a TPM device to the VM and add secure capability:
 
      ```$ strings /home/f33.secure.dump | grep netdev```
 
+# HOW TO UPDATE JUST THE ULTRAVISOR ?
+
+- Clone the ultravisor repository.
+
+```           git clone https://github.com/open-power/ultravisor.git```
+
+```           cd ultravisor```
+
+
+
+
+* Checkout the correct version of the ultravisor. The commit-id used in the PNOR is 52857eb.  The commit-id that fixes the H_CEDE hcall bug is e9c930f.  
+
+```          git checkout e9c930f -b eurosys-eval```
+           
+
+
+
+
+* compile the ultravisor
+
+```           make -j$(nproc) ```
+
+     A ultravisor binary file ultra.lid.xz.stb is generated.
+
+
+
+* In a separate terminal, copy the ultravisor binary file ultra.lid.xz.stb to the BMC.
+
+```         scp ultra.lid.xz.stb  root@<BMC-address>:/usr/local/share/pnor/UVISOR ```
+              
+  
+
+
+* Login into the BMC
+
+```       ssh root@<BMC-address>```
+
+
+
+* Restart the server
+
+```         obmcutil chassisoff && sleep 10 && systemctl restart mboxd.service && obmcutil chassison && sleep 10 && obmcutil poweron```
+
+             you should start seeing the bootup messages on the console.
+
+
+
+* Once the machine is fully booted, verify the version of the active ultravisor.
+
+``` head -1 /sys/firmware/ultravisor/msglog ```     
