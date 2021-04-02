@@ -712,6 +712,8 @@ e9bd4457da rd.lvm.lv=fedora/swap console=hvc0 svm=on xive=off swiotlb=262144"
 
 [Video showing steps to validate the confidentiality of the Secure VM.](https://www.youtube.com/watch?v=l1ROGAkvvJ8)
 
+[NOTE: the dump operation on SVM of size larger than 4GB, can hang the system. There is a known memory exhaustion bug in the ultravisor. To validate this step, change the size of the SVM to 4G and try the steps below].
+
 -  Take a dump of the Secure VM, and check for any plain text strings.
 
      . Note this not a perfect secrecy checker. We have to build better ways of validating this.  
