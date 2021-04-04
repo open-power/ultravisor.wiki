@@ -215,7 +215,7 @@ Step 1) Make a virtual machine and install Fedora in it:
                  --network=bridge=virbr0,model=virtio,mac=52:54:00:0a:90:bc \
                  --mac=52:54:00:0a:90:bc \
                  --noautoconsole \
-                 --boot emulator=/usr/local/bin/qemu-system-ppc64\
+                 --boot emulator=/usr/local/bin/qemu-system-ppc64 \
                  --extra-args="console=tty0 inst.text console=hvc0" && \
                  virsh console fedora33
 	```
