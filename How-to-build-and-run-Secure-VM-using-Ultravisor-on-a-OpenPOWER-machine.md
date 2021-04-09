@@ -131,6 +131,23 @@ The steps below help install Fedora33.
    
 (replace the values appropriately for your ennvironment)
 
+_If the petiboot networking is not up, configure it by either enabling DHCP or by setting the ip by following the steps below_
+
+_(a) select 'System Configuration'_
+
+_(b) select  'Static IP configuration'_
+
+_(c) select the network interface name that you want to configure (eg: enP52p1s0f2)_
+
+_(d) In IP/mask, fill in the ip w.z.y.z/subnetmask_
+
+_(e) In Gateway, fill in gateway_ip_
+
+_(f) in DNS Server(s): Fill in DNS_server_ip_
+
+_(g) Select OK._
+
+
 - Select OK.
 
 -  Follow the on screen instructions to install the OS.
