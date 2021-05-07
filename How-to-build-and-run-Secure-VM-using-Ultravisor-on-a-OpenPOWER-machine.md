@@ -18,6 +18,11 @@ Witherspoon and Mihawk platforms from IBM, have this capability.
 
 We expect the list to grow as more OpenPower vendors enable this technology on their platforms.
 
+[`   Please contact_`
+`*  Dimitrios Pednarkis (dimitris@us.ibm.com)  or`
+`*  Ram Pai (pair@us.ibm.com/linuxram@us.ibm.com) or`
+`*  Guerney Hunt(gdhh@us.ibm.com) for access to OpenPOWER systems for experimentation`]
+
 Step by step description of each task follows.
 
 
